@@ -24,6 +24,8 @@ function editorKind(p: string): EditorKind {
   if (e === 'toml') return 'toml';
   if (e === 'css') return 'css';
   if (e === 'py') return 'python';
+  if (/\.html\.tpl$/.test(n)) return 'jinks-html';
+  if (e === 'tpl') return 'jinks';
   if (/\.html\.j2$|\.html?$/.test(n)) return 'html';
   if (e === 'j2') return 'jinja';
   if (['xml', 'odd', 'tei', 'xsd', 'rng', 'xsl', 'xslt', 'svg', 'xhtml'].includes(e)) return 'xml';

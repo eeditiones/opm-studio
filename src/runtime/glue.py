@@ -81,6 +81,39 @@ def chunk(root, xml, out):
     return _site(out)
 
 
+def chunk_collection(root, folder, out, on_progress=None):
+    """Chunk every XML file directly in root/folder, as `opm chunk <folder>` does.
+
+    Each document gets a subfolder of out, and out/index.html lists them.
+    on_progress is called with (document, documents, name, chunk, chunks),
+    document counting from 1; chunks is 0 until the chunker knows it.
+    """
+    from opm.project import chunk_input_files
+    root = _use_project(root)
+    project = Project.load(root / 'opm.toml')
+    if not project.config.chunking:
+        raise ValueError('This project has no [chunking] section in opm.toml, so there is nothing to chunk.')
+    source = root / folder if folder else root
+    files = chunk_input_files(source)
+    if not files:
+        raise ValueError(f'There are no XML files directly in {folder or "the project folder"} to chunk.')
+    current = [0, '']
+
+    def on_document(position, path):
+        current[:] = [position + 1, path.name]
+        if on_progress:
+            on_progress(position + 1, len(files), path.name, 0, 0)
+
+    def on_chunk(done, total):
+        if on_progress:
+            on_progress(current[0], len(files), current[1], done, total)
+
+    out = Path(out)
+    project.chunk(source, format='html', output_dir=out, overwrite=True,
+                  on_document=on_document, on_progress=on_chunk)
+    return _site(out)
+
+
 def page_site(root, mode, page, html, out):
     """Write html as out/page with the assets its template links, as `opm transform -o` does.
 

@@ -128,10 +128,11 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 @keyframes pulse { 50% { opacity: .3; } }
 #status { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
-/* ODD documentation in the output pane */
-#docs-bar { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
-#docs-bar[hidden] { display: none; }
-#docs-bar code { font: 12px var(--mono); color: var(--fg); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* ODD documentation and chunked collections in the output pane */
+#docs-bar, #coll-bar { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+#docs-bar[hidden], #coll-bar[hidden] { display: none; }
+#coll-bar .stale { color: var(--warn); }
+#docs-bar code, #coll-bar code { font: 12px var(--mono); color: var(--fg); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .docs-progress { margin: auto; width: min(360px, 90%); display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
 .docs-progress strong { color: var(--fg); font-weight: 600; }
 .docs-progress progress { width: 100%; accent-color: var(--accent); }

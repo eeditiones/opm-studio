@@ -101,6 +101,12 @@
         <button data-v="rendered" aria-pressed="true">Rendered</button>
         <button data-v="code" aria-pressed="false">HTML</button>
       </div>
+      <div class="seg small" id="scope" hidden>
+        <button data-s="document" aria-pressed="true" data-tip="Chunk the XML document, again after every edit">Document</button>
+        <button data-s="collection" aria-pressed="false" data-tip="Chunk every XML file in the document's folder into one site, with an index page. Built on request.">Collection</button>
+      </div>
+      <span id="coll-bar" hidden><span id="coll-label"></span>
+        <button class="btn small" id="coll-rebuild" data-tip="Chunk the collection again, with your latest edits">Rebuild</button></span>
       <span id="docs-bar" hidden>Documentation of <code id="docs-odd"></code>
         <button class="btn small" id="docs-rebuild" data-tip="Build the documentation again, with your latest edits">Rebuild</button>
         <button class="btn small" id="docs-close" data-tip="Back to the transform output">Close</button></span>

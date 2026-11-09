@@ -5,7 +5,7 @@ import { base, config, exists, oddPath, projectFiles, readText, snapshot, writeF
 import { setToml, tomlString, unsetToml } from '../project/toml.ts';
 import { isText, toZip } from '../project/zip.ts';
 import { chunk, convert, pageSite, ready } from '../runtime/opm.ts';
-import { documentOdd } from '../runtime/docs.ts';
+import { chunkCollection, documentOdd } from '../runtime/docs.ts';
 import { excerpt, reportError } from '../runtime/errorReport.ts';
 import { py } from '../runtime/pyodide.ts';
 import { emit, on, state } from '../state.ts';
@@ -49,6 +49,7 @@ async function run(): Promise<void> {
     setStatus('No XML source', 'err');
     return;
   }
+  if (collecting()) { void showCollection(); return; }
   if (running) { again = true; return; }
   running = true; again = false;
   setStatus('Transforming…', 'busy');
@@ -75,6 +76,101 @@ async function chunkSite(): Promise<Site> {
   return { files, landing, read, zip: base(state.xml).replace(/\.[^.]+$/, '') + '-site.zip', base: await publishSite(files, read) };
 }
 
+/** A progress note for a site built in the worker; the bar shows once there is a count. */
+function progressBox(title: string, hint: string): (text: string, done: number, total: number) => void {
+  // no indeterminate bar: an animated <progress> makes the page lag; show it only once there is a count
+  const label = el('div', { textContent: 'Starting…' }), bar = el('progress', { hidden: true });
+  const box = el('div', { className: 'docs-progress' });
+  box.append(el('strong', { textContent: title }), label, bar, el('p', { className: 'hint', textContent: hint }));
+  $('out').append(box);
+  return (text, done, total) => {
+    label.textContent = text;
+    bar.hidden = total <= 0;
+    if (total > 0) { bar.max = total; bar.value = done; }
+  };
+}
+
+// ── chunked collection: every XML file in the source's folder, built on request in the worker ──
+/** The folder whose XML files a collection run chunks: the one holding the source, '' for the project folder. */
+const folderOf = (p: string) => p.slice(0, Math.max(0, p.lastIndexOf('/')));
+const collecting = () => !state.docs && state.mode === 'chunk' && state.scope === 'collection';
+/** The last collection built: its site, or why it failed; stale once files were edited after it was started. */
+let coll: { folder: string; files: Record<string, Uint8Array>; landing: string; error: string; stale: boolean } | null = null;
+/** The `seq` of the collection result on screen, so events that change nothing do not reload it. */
+let collShown = -1;
+let building = false, rebuildAfter = false, editedWhileBuilding = false;
+
+/** Show the collection already built for the source's folder, else build it. */
+async function showCollection(): Promise<void> {
+  const folder = folderOf(state.xml);
+  if (building) return;
+  if (!coll || coll.folder !== folder) { void buildCollection(); return; }
+  if (collShown === seq) return;
+  viewer?.destroy(); viewer = null; last = null;
+  if (coll.error) { showError(coll.error, 'Could not chunk the collection'); collShown = seq; setStatus('Error', 'err'); return; }
+  const my = ++seq, c = coll;
+  try {
+    // republished: any other preview since has dropped this one's files from the cache
+    const s = collSite(c, await publishSite(Object.keys(c.files), p => c.files[p]));
+    if (my === seq && collecting() && coll === c) { showSite(s); collShown = seq; setStatus(c.stale ? 'Collection out of date: rebuild to include your edits' : 'Up to date'); }
+  } catch (err) {
+    if (my === seq) { showError(String(err)); collShown = seq; }
+  }
+}
+
+const collSite = (c: NonNullable<typeof coll>, base: string): Site => ({
+  files: Object.keys(c.files), landing: c.landing, read: p => c.files[p], base,
+  zip: (c.folder.split('/').pop() || state.project || 'collection') + '-site.zip',
+});
+
+async function buildCollection(): Promise<void> {
+  if (building) { rebuildAfter = true; return; }
+  building = true; rebuildAfter = false; editedWhileBuilding = false;
+  const folder = folderOf(state.xml), where = folder ? folder + '/' : 'the project folder';
+  const keep = (site && framePage(site.frame, site.base)) || '';
+  viewer?.destroy(); viewer = null; last = null;
+  clearOut(); hideDownload(); updateCollBar();
+  const my = seq;
+  const update = progressBox('Chunking every XML file in ' + where, 'Each document becomes a folder of pages, listed on an index page. You can keep editing meanwhile.');
+  setStatus('Chunking ' + where + '…', 'busy');
+  const t = performance.now();
+  try {
+    const r = await chunkCollection(snapshot(), folder, update);
+    const c = coll = { folder, files: r.files, landing: r.landing, error: '', stale: editedWhileBuilding };
+    const s = collSite(c, await publishSite(Object.keys(c.files), p => c.files[p]));
+    if (my === seq && collecting() && folderOf(state.xml) === folder) {
+      showSite(s, keep); collShown = seq;
+      const docs = new Set(s.files.filter(f => f.includes('/') && f.endsWith('.html')).map(f => f.split('/')[0])).size;
+      setStatus(`Chunked · ${docs} documents · ${s.files.filter(f => f.endsWith('.html')).length} pages · ${Math.round((performance.now() - t) / 1000)} s`);
+    }
+  } catch (err) {
+    coll = { folder, files: {}, landing: '', error: String((err as Error).message ?? err), stale: false };
+    if (my === seq && collecting()) { showError(coll.error, 'Could not chunk the collection'); collShown = seq; setStatus('Error', 'err'); }
+  }
+  building = false;
+  updateCollBar();
+  // asked for again while running, or the source moved to another folder meanwhile
+  if (collecting() && (rebuildAfter || folderOf(state.xml) !== folder)) void buildCollection();
+}
+
+/** Edits after a collection was built (or started) leave it out of date until rebuilt. */
+function markStale(): void {
+  if (building) editedWhileBuilding = true;
+  else if (coll && !coll.stale) coll.stale = true;
+  updateCollBar();
+}
+
+function updateCollBar(): void {
+  const bar = $('coll-bar');
+  bar.hidden = !collecting();
+  if (bar.hidden) return;
+  const folder = folderOf(state.xml);
+  const parts: (string | Node)[] = ['Every XML file in ', el('code', { textContent: folder ? folder + '/' : './' })];
+  if (!building && coll?.folder === folder && coll.stale) parts.push(el('span', { className: 'stale', textContent: ' · out of date' }));
+  $('coll-label').replaceChildren(...parts);
+  $<HTMLButtonElement>('coll-rebuild').disabled = building;
+}
+
 // ── ODD documentation: built on request in a worker, shown in place of the output ──
 let documenting = false;
 
@@ -85,20 +181,12 @@ async function runDocs(): Promise<void> {
   viewer?.destroy(); viewer = null;
   clearOut(); hideDownload();
   const my = seq;
-  // no indeterminate bar: an animated <progress> makes the page lag; show it only once there is a count
-  const label = el('div', { textContent: 'Starting…' }), bar = el('progress', { hidden: true });
-  const box = el('div', { className: 'docs-progress' });
-  box.append(el('strong', { textContent: 'Documenting ' + odd }), label, bar,
-    el('p', { className: 'hint', textContent: 'A TEI customization is merged onto the whole TEI schema, which can take a minute. You can keep editing meanwhile.' }));
-  $('out').append(box);
+  const update = progressBox('Documenting ' + odd, 'A TEI customization is merged onto the whole TEI schema, which can take a minute. You can keep editing meanwhile.');
   setStatus('Documenting ' + base(odd) + '…', 'busy');
   const t = performance.now();
   try {
-    const docs = await documentOdd(snapshot(), odd, (text, done, total) => {
-      label.textContent = text + (total > 0 && total !== 100 ? ` · ${done} of ${total}` : '');
-      bar.hidden = total <= 0;
-      if (total > 0) { bar.max = total; bar.value = done; }
-    });
+    const docs = await documentOdd(snapshot(), odd, (text, done, total) =>
+      update(text + (total > 0 && total !== 100 ? ` · ${done} of ${total}` : ''), done, total));
     const files = Object.keys(docs.files), read = (p: string) => docs.files[p];
     const s: Site = { files, landing: docs.landing, read, zip: base(odd).replace(/\.[^.]+$/, '') + '-docs.zip', base: await publishSite(files, read) };
     if (my === seq && state.docs === odd) {
@@ -284,8 +372,9 @@ function waitForPages(frame: HTMLIFrameElement, paper: HTMLElement, my: number):
 let site: { frame: HTMLIFrameElement; base: string } | null = null;
 
 /** Show the chunked pages, staying on the page the reader had open if it still exists. */
-function showSite(s: Site): void {
-  const page = site && framePage(site.frame, site.base);
+/** `keep` is the page to stay on when the frame showing it was already removed (by a progress note). */
+function showSite(s: Site, keep = ''): void {
+  const page = (site && framePage(site.frame, site.base)) || keep;
   viewer?.destroy(); viewer = null;
   clearOut();
   setDownload(s.zip, () => download(s.zip, toZip(Object.fromEntries(s.files.map(p => [p, s.read(p)]))) as BlobPart, 'application/zip'));
@@ -350,6 +439,10 @@ function updateModeUi(): void {
   requestAnimationFrame(revealMode);
   $('out-mode').textContent = state.docs ? 'documentation' : state.mode;
   $('docs-bar').hidden = !state.docs; $('docs-odd').textContent = state.docs;
+  const scope = $('scope');
+  scope.hidden = !!state.docs || state.mode !== 'chunk';
+  for (const b of scope.children as HTMLCollectionOf<HTMLElement>) b.setAttribute('aria-pressed', String(b.dataset.s === state.scope));
+  updateCollBar();
   const view = $('view'), preview = PREVIEW.has(state.mode) && !state.docs;
   view.hidden = !preview;
   view.firstElementChild!.textContent = state.mode === 'typst' ? 'PDF' : 'Rendered';
@@ -366,7 +459,7 @@ function refreshTemplates(): void {
   if (!kind || !state.project) return;
   const sel = $<HTMLSelectElement>('tpl');
   sel.replaceChildren(new Option('opm default', ''));
-  const suffix = kind === 'html' ? /\.html\.j2$/ : /\.typ\.j2$/;
+  const suffix = kind === 'html' ? /\.html\.(j2|tpl)$/ : /\.typ\.(j2|tpl)$/;
   // opm/ holds the base templates the others extend (opm init --base): not pages of their own
   for (const p of projectFiles().filter(p => suffix.test(p) && !/(^|\/)opm\//.test(p))) sel.append(new Option(p, p));
   const cur = tomlString(config(), 'transform.' + state.mode, 'template');
@@ -377,6 +470,8 @@ function refreshTemplates(): void {
 function updateCommand(): void {
   if (!state.project) { $('cmd').textContent = ''; $('warn').hidden = true; return; }
   $('cmd').textContent = state.docs ? `$ opm odd document ${state.docs} --force --preview`
+    : state.mode === 'chunk' && state.scope === 'collection'
+    ? `$ opm chunk ${folderOf(state.xml) ? folderOf(state.xml) + '/' : '.'} --force --preview`
     : state.mode === 'chunk'
     ? `$ opm chunk ${state.xml || '<no XML source>'} --force --preview`
     : `$ opm transform ${state.xml || '<no XML source>'} -t ${state.mode} -o output.${EXT[state.mode]}`;
@@ -424,15 +519,22 @@ export function initOutput(): void {
   };
 
   on('project', () => {
+    coll = null;
     updateModeUi(); refreshTemplates(); updateCommand();
     if (state.project) requestRun(); else { last = null; clearOut(); hideDownload(); }
   });
+  for (const b of $('scope').children as HTMLCollectionOf<HTMLElement>) b.onclick = () => {
+    if (state.scope === b.dataset.s) return;
+    state.scope = b.dataset.s as typeof state.scope;
+    updateModeUi(); updateCommand(); requestRun();
+  };
+  $('coll-rebuild').onclick = () => void buildCollection();
   $('docs-rebuild').onclick = () => void runDocs();
   $('docs-close').onclick = () => setMode(state.mode);
   on('docs', () => { updateModeUi(); refreshTemplates(); updateCommand(); if (state.docs) void runDocs(); else requestRun(); });
   on('source', () => { updateModeUi(); refreshTemplates(); updateCommand(); requestRun(); });
-  on('files', () => { refreshTemplates(); updateCommand(); requestRun(); });
-  on('config', () => { refreshTemplates(); updateCommand(); });
-  on('edit', schedule);
+  on('files', () => { markStale(); refreshTemplates(); updateCommand(); requestRun(); });
+  on('config', () => { markStale(); refreshTemplates(); updateCommand(); });
+  on('edit', () => { markStale(); if (!collecting()) schedule(); });
   updateModeUi();
 }

@@ -3,7 +3,7 @@ import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 /** Project files by path: text files as strings, everything else as bytes. */
 export type ProjectFiles = Record<string, string | Uint8Array>;
 
-const TEXT = /\.(xml|odd|css|j2|toml|json|md|txt|py|html|typ|svg|xsd|rng|xsl|xslt)$/i;
+const TEXT = /\.(xml|odd|css|j2|tpl|toml|json|md|txt|py|html|typ|svg|xsd|rng|xsl|xslt)$/i;
 export const isText = (p: string) => TEXT.test(p);
 
 export function toZip(files: ProjectFiles): Uint8Array {

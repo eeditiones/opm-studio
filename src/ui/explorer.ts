@@ -98,7 +98,7 @@ async function renameEntry(f: Entry): Promise<void> {
 }
 
 async function newFile(): Promise<void> {
-  const p = (await ask({ title: 'New file', text: 'Path, relative to the project root, e.g. templates/my.html.j2.', ok: 'Create', input: 'templates/' }))?.trim();
+  const p = (await ask({ title: 'New file', text: 'Path, relative to the project root, e.g. templates/my.html.tpl.', ok: 'Create', input: 'templates/' }))?.trim();
   if (!p || p.endsWith('/')) return;
   if (!exists(p)) { writeFile(p, ''); emit('files'); }
   openFile(p);

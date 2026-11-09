@@ -41,19 +41,23 @@ const theme = EditorView.theme({
   '.cm-diagnostic-error': { borderLeftColor: 'var(--err)' },
 });
 
-// Jinja2 tags are marked on top of whatever base language the template uses
-const jinjaDeco = new MatchDecorator({
-  regexp: /\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{#[\s\S]*?#\}/g,
-  decoration: m => Decoration.mark({ class: m[0][1] === '{' ? 'cm-jinja-expr' : m[0][1] === '%' ? 'cm-jinja-stmt' : 'cm-jinja-comment' }),
-});
-const jinja = ViewPlugin.fromClass(class {
-  decorations: DecorationSet;
-  constructor(v: EditorView) { this.decorations = jinjaDeco.createDeco(v); }
-  update(u: ViewUpdate) { this.decorations = jinjaDeco.updateDeco(u, this.decorations); }
-}, { decorations: p => p.decorations });
+// template tags are marked on top of whatever base language the template uses
+const tagClass = (c: string) => c === '%' ? 'cm-jinja-stmt' : c === '#' ? 'cm-jinja-comment' : 'cm-jinja-expr';
+const templateTags = (regexp: RegExp) => {
+  const deco = new MatchDecorator({ regexp, decoration: m => Decoration.mark({ class: tagClass(m[0][1]) }) });
+  return ViewPlugin.fromClass(class {
+    decorations: DecorationSet;
+    constructor(v: EditorView) { this.decorations = deco.createDeco(v); }
+    update(u: ViewUpdate) { this.decorations = deco.updateDeco(u, this.decorations); }
+  }, { decorations: p => p.decorations });
+};
+// Jinja2: {{ }}, {% %}, {# #}
+const jinja = templateTags(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{#[\s\S]*?#\}/g);
+// jinks: [[ ]], [% %], [# #]; in Typst content brackets wrap an expression, [[[ x ]]], so a tag starts at the last [[
+const jinks = templateTags(/\[\[(?!\[)[\s\S]*?\]\]|\[%[\s\S]*?%\]|\[#[\s\S]*?#\]/g);
 
-export type EditorKind = 'xml' | 'odd' | 'css' | 'html' | 'jinja' | 'toml' | 'python' | '';
-const LANGS: Record<Exclude<EditorKind, ''>, () => Extension[]> = { xml: () => [xml()], odd: () => [xml()], css: () => [css()], html: () => [html(), jinja], jinja: () => [jinja], toml: () => [StreamLanguage.define(toml)], python: () => [StreamLanguage.define(python)] };
+export type EditorKind = 'xml' | 'odd' | 'css' | 'html' | 'jinja' | 'jinks-html' | 'jinks' | 'toml' | 'python' | '';
+const LANGS: Record<Exclude<EditorKind, ''>, () => Extension[]> = { xml: () => [xml()], odd: () => [xml()], css: () => [css()], html: () => [html(), jinja], jinja: () => [jinja], 'jinks-html': () => [html(), jinks], jinks: () => [jinks], toml: () => [StreamLanguage.define(toml)], python: () => [StreamLanguage.define(python)] };
 
 export interface Editor {
   getValue(): string;

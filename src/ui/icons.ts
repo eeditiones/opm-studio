@@ -1,7 +1,7 @@
 import { IMAGES } from '../config.ts';
 import { extOf } from '../project/fs.ts';
 
-const ICON: Record<string, string> = { xml: 'XML', odd: 'ODD', tei: 'XML', css: 'CSS', j2: 'J2', toml: 'TOML', py: 'PY', md: 'MD', json: 'JSON', svg: 'SVG' };
+const ICON: Record<string, string> = { xml: 'XML', odd: 'ODD', tei: 'XML', css: 'CSS', j2: 'J2', tpl: 'TPL', toml: 'TOML', py: 'PY', md: 'MD', json: 'JSON', svg: 'SVG' };
 
 /** The short type tag shown before a file name in tabs and the tree. */
 export const icon = (p: string) => IMAGES.has(extOf(p)) ? 'IMG' : ICON[extOf(p)] || '·';

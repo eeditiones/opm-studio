@@ -29,10 +29,12 @@ export interface AppState {
   conflicts: Conflict[];
   /** The ODD whose documentation site the output pane shows instead of the transform, if any. */
   docs: string;
+  /** What chunk mode chunks: the XML document (live), or every XML file in its folder (on request). */
+  scope: 'document' | 'collection';
 }
 
 export const state: AppState = { project: null, dir: '', open: [], file: '', xml: '', mode: 'web', view: 'rendered', oddView: 'visual',
-  folder: null, baseline: {}, sync: 'idle', conflicts: [], docs: '' };
+  folder: null, baseline: {}, sync: 'idle', conflicts: [], docs: '', scope: 'document' };
 
 /**
  * - `project`: a project was opened or closed
