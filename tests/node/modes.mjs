@@ -1,9 +1,9 @@
 import { loadPyodide } from 'pyodide';
 import fs from 'node:fs';
+import { WHEEL as w, wheelBytes } from '../wheel.ts';
 const py = await loadPyodide();
-await py.loadPackage(['micropip','lxml','jinja2','pygments','platformdirs']);
-const w='open_processing_model-0.10.0-py3-none-any.whl';
-py.FS.writeFile('/tmp/'+w, fs.readFileSync('dist/'+w));
+await py.loadPackage(['micropip','lxml','pygments','platformdirs']);
+py.FS.writeFile('/tmp/'+w, wheelBytes());
 await py.runPythonAsync(`
 import micropip
 await micropip.install(['elementpath>=4.8','python-docx>=1.1'])
@@ -21,13 +21,31 @@ for (const m of ['web','markdown','json','docx','typst','epub']) {
 
 // chunked output through glue.py, as the chunk mode calls it
 py.runPython(fs.readFileSync('src/runtime/glue.py', 'utf8'));
-for (const ex of ['jats', 'shakespeare']) {
+for (const ex of ['jats', 'shakespeare', 'docbook']) {
   const sample = py.globals.get('copy_example')('/proj-' + ex, ex, true);
-  const run = JSON.parse(py.globals.get('chunk')('/proj-' + ex, sample, '/tmp/chunks-' + ex));
+  let run;
+  try { run = JSON.parse(py.globals.get('chunk')('/proj-' + ex, sample, '/tmp/chunks-' + ex)); }
+  catch (e) { console.log('chunk', ex, 'FAIL', String(e).split('\n').slice(-2).join(' ')); process.exitCode = 1; continue; }
   const pages = run.files.filter(f => f.endsWith('.html'));
   if (run.landing !== 'index.html' || pages.length < 2 || !run.files.includes(run.landing)) {
     console.log('chunk', ex, 'FAIL', JSON.stringify(run).slice(0, 300)); process.exitCode = 1;
   } else console.log('chunk', ex, `${pages.length} pages, ${run.files.length} files`);
+}
+
+// chunked collection: every XML file in a folder, as the collection scope calls it
+{
+  const dir = '/proj-docbook';
+  const sample = py.globals.get('copy_example')(dir, 'docbook', true);
+  const folder = sample.split('/').slice(0, -1).join('/');
+  let run;
+  try { run = JSON.parse(py.globals.get('chunk_collection')(dir, folder, '/tmp/chunks-collection')); }
+  catch (e) { console.log('chunk collection FAIL', String(e).split('\n').slice(-2).join(' ')); process.exitCode = 1; }
+  if (run) {
+    const pages = run.files.filter(f => f.endsWith('.html'));
+    if (run.landing !== 'index.html' || pages.length < 2) {
+      console.log('chunk collection FAIL', JSON.stringify(run).slice(0, 300)); process.exitCode = 1;
+    } else console.log('chunk collection', `${pages.length} pages, ${run.files.length} files`);
+  }
 }
 
 // a web page with the assets its template links ([transform.web] assets), as the rendered preview serves it

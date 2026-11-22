@@ -56,8 +56,6 @@ jobs:
 
       - run: npm run check
       - run: npm test
-        env:
-          OPM_DIR: opm
 
       - name: Build the documentation
         working-directory: docs
@@ -68,7 +66,7 @@ jobs:
           mkdir -p _site/dist
           cp index.html style.css sw.js manifest.webmanifest icon.svg icon*.png _site/
           cp dist/app.js dist/app.js.map dist/docworker.js dist/docworker.js.map dist/validator.js dist/validator.js.map dist/*.whl dist/p5all.xml.gz _site/dist/
-          cp -r schema _site/schema
+          cp -r dist/schema _site/dist/schema
           cp -r docs/.vitepress/dist _site/docs
           touch _site/.nojekyll
 

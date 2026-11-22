@@ -40,7 +40,7 @@ export async function createRuntime(progress: RuntimeProgress = () => {}): Promi
     step = 'Loading packages…';
     stepPct = 45;
     report();
-    await runtime.loadPackage(['micropip', 'lxml', 'jinja2', 'pygments', 'platformdirs']);
+    await runtime.loadPackage(['micropip', 'lxml', 'pygments', 'platformdirs']);
     // relative to this script's bundle in dist/, so it resolves the same from the page and the worker
     runtime.FS.writeFile('/tmp/' + WHEEL, new Uint8Array(await (await fetch(new URL(WHEEL, import.meta.url))).arrayBuffer()));
     step = 'Installing opm…';

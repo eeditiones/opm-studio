@@ -3,7 +3,9 @@
 // command has a shortcut and an entry in the editor's context menu.
 import { EditorSelection, Facet, Prec, StateEffect, StateField, type EditorState, type Extension, type SelectionRange } from '@codemirror/state';
 import { EditorView, keymap, showPanel, type Command, type Panel } from '@codemirror/view';
-import { syntaxTree } from '@codemirror/language';
+import {
+  removeElementTags, selectElement as select, splitElement as split, surroundWithElement as wrap, type ElementEdit,
+} from '@teipublisher/oddity-language-server/edit';
 import { el } from './dom.ts';
 
 const isMac = /Mac|iP(hone|ad)/.test(navigator.platform);
@@ -16,49 +18,27 @@ export const keyLabel = (key: string): string => {
   return [...parts.map(p => (p === 'Mod' ? 'Ctrl' : p)), last].join('+');
 };
 
-/**
- * The element around a range. With `outer`, one that is larger than the range,
- * so that selecting the element again moves on to its parent.
- */
-function elementAround(state: EditorState, range: SelectionRange, outer: boolean) {
-  const tree = syntaxTree(state);
-  // both sides, so a cursor right on a tag boundary still finds its element
-  for (const side of [1, -1] as const) {
-    for (let cur: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(range.from, side); cur; cur = cur.parent) {
-      if (cur.name !== 'Element' || cur.from > range.from || cur.to < range.to) continue;
-      if (!outer || range.empty || cur.from < range.from || cur.to > range.to) return cur;
-    }
-  }
-  return null;
+/** Run an element edit of oddity-language-server on every selection. */
+function byRange(view: EditorView, edit: (text: string, range: SelectionRange) => ElementEdit | null): void {
+  const text = view.state.doc.toString();
+  view.dispatch(view.state.changeByRange(range => {
+    const e = edit(text, range);
+    return e ? { changes: e.changes, range: EditorSelection.range(e.selection.anchor, e.selection.head) } : { range };
+  }), { scrollIntoView: true });
 }
 
 /** Select the element around the cursor; again for its parent. */
 export const selectElement: Command = view => {
-  view.dispatch(view.state.changeByRange(range => {
-    const node = elementAround(view.state, range, true);
-    return { range: node ? EditorSelection.range(node.from, node.to) : range };
-  }), { scrollIntoView: true });
+  byRange(view, (text, r) => select(text, r.from, r.to));
   return true;
 };
 
 /** Remove the tags of the element around the cursor, keeping its content selected. */
 export const removeElement: Command = view => {
   if (view.state.readOnly) return false;
-  view.dispatch(view.state.changeByRange(range => {
-    const node = elementAround(view.state, range, false);
-    const open = node?.firstChild, close = node?.lastChild;
-    if (open?.name === 'SelfClosingTag') {
-      return { range: EditorSelection.cursor(open.from), changes: { from: open.from, to: open.to } };
-    }
-    // an element without its end tag is left alone
-    if (!open || open.name !== 'OpenTag' || close?.name !== 'CloseTag') return { range };
-    return {
-      range: EditorSelection.range(open.from, close.from - (open.to - open.from)),
-      changes: [{ from: open.from, to: open.to }, { from: close.from, to: close.to }],
-    };
-  }));
+  byRange(view, (text, r) => removeElementTags(text, r.from, r.to));
   return true;
-}
+};
 
 /**
  * Split the element around the cursor in two at the cursor: its end tag, then
@@ -66,30 +46,13 @@ export const removeElement: Command = view => {
  */
 export const splitElement: Command = view => {
   if (view.state.readOnly) return false;
-  const tree = syntaxTree(view.state);
-  view.dispatch(view.state.changeByRange(range => {
-    const pos = range.head;
-    // the innermost element whose content holds the cursor, not one whose tag does
-    for (let cur: ReturnType<typeof tree.resolveInner> | null = tree.resolveInner(pos, -1); cur; cur = cur.parent) {
-      const open = cur.firstChild, close = cur.lastChild;
-      if (cur.name !== 'Element' || open?.name !== 'OpenTag' || close?.name !== 'CloseTag' || pos < open.to || pos > close.from) continue;
-      const name = view.state.sliceDoc(open.getChild('TagName')?.from, open.getChild('TagName')?.to);
-      const start = view.state.sliceDoc(open.from, open.to).replace(/\s(xml:)?id\s*=\s*("[^"]*"|'[^']*')/g, '');
-      const insert = `</${name}>${start}`;
-      return { changes: { from: pos, insert }, range: EditorSelection.cursor(pos + insert.length) };
-    }
-    return { range };
-  }), { scrollIntoView: true });
+  byRange(view, (text, r) => split(text, r.head));
   return true;
 };
 
 /** Wrap each selection in an element named `tag`, keeping the text selected. */
 function surround(view: EditorView, tag: string): void {
-  const start = `<${tag}>`, end = `</${tag.split(/\s/)[0]}>`;
-  view.dispatch(view.state.changeByRange(range => ({
-    changes: [{ from: range.from, insert: start }, { from: range.to, insert: end }],
-    range: EditorSelection.range(range.from + start.length, range.to + start.length),
-  })));
+  byRange(view, (_, r) => wrap(r.from, r.to, tag));
 }
 
 // The element name is asked for in a panel below the text, not with window.prompt

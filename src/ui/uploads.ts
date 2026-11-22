@@ -1,7 +1,7 @@
 // ── uploads: one entry point, files land in the folder opm expects ────────
 import { showFile } from '../actions.ts';
 import { base, config, dirOf, extOf, oddPath, projectFiles, readText, writeFile } from '../project/fs.ts';
-import { setToml, tomlString } from '../project/toml.ts';
+import { setToml, tomlString } from '@teipublisher/oddity-language-server/edit';
 import { isText } from '../project/zip.ts';
 import { emit, state } from '../state.ts';
 import { ask } from './dialog.ts';

@@ -70,10 +70,30 @@ def convert(root, xml, mode):
     return Project.load(root / 'opm.toml').transform(root / xml, mode=mode)
 
 
+def _load_project(root):
+    """Project.load, minus profile hooks this runtime cannot run.
+
+    The pagefind package only launches a native pagefind binary, which a browser
+    cannot execute, so the pagefind profile's after_chunking hook would fail the
+    whole chunk run. Pages are written before the hooks run, so dropping the hook
+    keeps the chunked preview working; only the search index is left out.
+    """
+    import importlib.util
+    from dataclasses import replace
+    project = Project.load(root / 'opm.toml')
+    if importlib.util.find_spec('pagefind') is None:
+        project._profiles = tuple(
+            (replace(cfg, hooks={name: entries for name, entries in cfg.hooks.items()
+                                 if not (cfg.name == 'pagefind' and name == 'after_chunking')}), path)
+            for cfg, path in project._profiles
+        )
+    return project
+
+
 def chunk(root, xml, out):
     """Chunk root/xml into HTML pages below out; returns the files written and the page to open first."""
     root = _use_project(root)
-    project = Project.load(root / 'opm.toml')
+    project = _load_project(root)
     if not project.config.chunking:
         raise ValueError('This project has no [chunking] section in opm.toml, so there is nothing to chunk.')
     out = Path(out)
@@ -90,7 +110,7 @@ def chunk_collection(root, folder, out, on_progress=None):
     """
     from opm.project import chunk_input_files
     root = _use_project(root)
-    project = Project.load(root / 'opm.toml')
+    project = _load_project(root)
     if not project.config.chunking:
         raise ValueError('This project has no [chunking] section in opm.toml, so there is nothing to chunk.')
     source = root / folder if folder else root

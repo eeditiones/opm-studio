@@ -144,7 +144,7 @@ For each XML document, OPM Studio looks for a schema in this order:
    <?xml-model href="../schema/letters.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
    ```
 
-   Locations pointing at a web address (`https://…`) are skipped: the web browser is not allowed to load schemas from external locations.
+   Locations pointing at a web address (`https://…`) are skipped, as the web browser is not allowed to load schemas from external locations. The published addresses of the TEI (`tei_all.rng`), DocBook and JATS schemas are the exception: OPM Studio uses its own copy of these.
 2. **The `[editor]` section of `opm.toml`**, naming a schema for every document in the project that has no `<?xml-model?>` of its own. It does not apply to ODD files. The path is relative to the project folder:
 
    ```toml

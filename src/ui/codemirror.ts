@@ -36,7 +36,10 @@ const theme = EditorView.theme({
   '.cm-jinja-expr': { color: 'var(--accent)' },
   '.cm-jinja-stmt': { color: 'var(--attr)', fontWeight: '600' },
   '.cm-jinja-comment': { color: 'var(--muted)', fontStyle: 'italic' },
-  '.cm-tooltip.cm-tooltip-lint': { backgroundColor: 'var(--panel)', color: 'var(--fg)', border: '1px solid var(--line)' },
+  // every tooltip: hover (lint messages), autocompletion and its info pane; CodeMirror's own are light
+  '.cm-tooltip': { backgroundColor: 'var(--panel)', color: 'var(--fg)', border: '1px solid var(--btn-line)' },
+  '.cm-tooltip.cm-tooltip-lint, .cm-tooltip-hover .cm-tooltip-lint': { backgroundColor: 'var(--panel)', color: 'var(--fg)' },
+  '.cm-tooltip.cm-completionInfo': { backgroundColor: 'var(--panel)', color: 'var(--fg)' },
   '.cm-diagnostic': { fontFamily: 'var(--sans)' },
   '.cm-diagnostic-error': { borderLeftColor: 'var(--err)' },
 });

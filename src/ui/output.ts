@@ -2,7 +2,7 @@
 import { setMode } from '../actions.ts';
 import { EXT, PREVIEW, TEMPLATE_KIND, type Mode } from '../config.ts';
 import { base, config, exists, oddPath, projectFiles, readText, snapshot, writeFile } from '../project/fs.ts';
-import { setToml, tomlString, unsetToml } from '../project/toml.ts';
+import { setToml, tomlString, unsetToml } from '@teipublisher/oddity-language-server/edit';
 import { isText, toZip } from '../project/zip.ts';
 import { chunk, convert, pageSite, ready } from '../runtime/opm.ts';
 import { chunkCollection, documentOdd } from '../runtime/docs.ts';

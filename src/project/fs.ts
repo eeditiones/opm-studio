@@ -3,7 +3,7 @@ import { HIDDEN } from '../config.ts';
 import { py } from '../runtime/pyodide.ts';
 import { resetDir } from '../runtime/opm.ts';
 import { state } from '../state.ts';
-import { readToml, tomlString, type TomlConfig } from './toml.ts';
+import { readToml, tomlString, type TomlConfig } from '@teipublisher/oddity-language-server/edit';
 import { isText, type ProjectFiles } from './zip.ts';
 
 export interface Entry { path: string; dir: boolean }

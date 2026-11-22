@@ -1,7 +1,7 @@
 // ── autocompletion from the document's schema, as the schema worker answers it ──
 import { startCompletion, type Completion, type CompletionContext, type CompletionResult, type CompletionSource } from '@codemirror/autocomplete';
 import type { EditorView } from '@codemirror/view';
-import type { Suggestion } from '../runtime/complete.ts';
+import type { Suggestion } from '@teipublisher/oddity-language-server';
 import type { Schema } from './xmlSchema.ts';
 
 /** Insert `name=""` with the cursor between the quotes, and offer the attribute's values. */

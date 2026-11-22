@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { formatOdd } from '../../src/odd/oddFormat.ts';
-
-/** A checkout of eeditiones/open-processing-model, for its bundled ODDs. */
-const OPM_DIR = process.env.OPM_DIR ?? '../tei-publisher-py';
+import { resourceText } from '../wheel.ts';
 
 const squash =(s: string) => s.replace(/>\s+</g, '><');
 /** Prose and example content, which must survive formatting byte for byte. */
@@ -51,7 +48,7 @@ test('mixed content and malformed input are left alone', () => {
 
 for (const f of ['teipublisher', 'jats', 'docbook', 'tagdocs']) {
   test(`${f}.odd formats safely`, () => {
-    const src = readFileSync(`${OPM_DIR}/src/opm/resources/odd/${f}.odd`, 'utf8');
+    const src = resourceText(`odd/${f}.odd`);
     const out = formatOdd(src);
     assert.equal(squash(out), squash(src));
     assert.deepEqual(opaque(out), opaque(src));

@@ -2,7 +2,7 @@
 import { TEMPLATE_KIND } from '../config.ts';
 import { state } from '../state.ts';
 import { config, dirOf, exists, normPath, readText } from './fs.ts';
-import { tomlString } from './toml.ts';
+import { tomlString } from '@teipublisher/oddity-language-server/edit';
 
 export interface Pipeline { source: string; odd: string; css: string; template: string }
 
