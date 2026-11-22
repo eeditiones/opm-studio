@@ -262,6 +262,7 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 #start.on { display: block; }
 .start-inner { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 .start-inner h2 { margin: 0 0 .25rem; }
+.start-inner h2.sep { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .start-inner h3 { margin: 1.5rem 0 .5rem; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
 .hint { color: var(--muted); }
 .prow { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: .75rem 0; }
@@ -273,6 +274,27 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .card:hover { border-color: var(--accent); }
 .card:disabled { opacity: .5; cursor: wait; }
 .card b { display: block; }
+.card[aria-checked=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+#profiles-sec[hidden] { display: none; }
+.choice { margin-top: 1.25rem; }
+.panel { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.start-inner .panel h3 { margin: 0 0 .25rem; font-size: 15px; color: var(--fg); text-transform: none; letter-spacing: 0; }
+.panel > .hint { margin: 0 0 .75rem; }
+.panel h4 { margin: 1rem 0 .5rem; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
+.panel h3 + h4 { margin-top: .6rem; }
+.panel h4 small { text-transform: none; letter-spacing: 0; }
+.panel .prow.end { justify-content: flex-end; margin-bottom: 0; }
+.or { display: flex; align-items: center; gap: .75rem; margin: .9rem 0; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+#profiles-sec h4 small { margin-left: .4rem; color: var(--muted); font-weight: 400; }
+.pcard { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.pcard:hover { border-color: var(--accent); }
+.pcard:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.pcard label { flex: 1; display: grid; grid-template-columns: auto 1fr; column-gap: .5rem; padding: .75rem .9rem .25rem; cursor: pointer; }
+.pcard label input { margin: 2px 0 0; accent-color: var(--accent); }
+.pcard label small { grid-column: 2; color: var(--muted); }
+.pcard .readme-link { align-self: flex-end; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 12px; padding: .25rem .9rem .6rem; }
+.pcard .readme-link:hover { text-decoration: underline; }
 .card small { color: var(--muted); }
 .plist { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 .plist:empty::before { content: 'No saved projects yet'; display: block; padding: .75rem; color: var(--muted); font-size: 13px; }
@@ -302,6 +324,11 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 #dlg input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 #dlg .actions { display: flex; justify-content: flex-end; gap: 8px; }
 #dlg .actions [hidden] { display: none; }
+#readme-dlg { border: 1px solid var(--line); border-radius: 10px; padding: 0; width: min(760px, calc(100vw - 32px)); background: var(--panel); color: var(--fg); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+#readme-dlg::backdrop { background: rgba(20,18,15,.45); }
+#readme-dlg form { padding: 0 0 16px; }
+#readme-dlg iframe { display: block; width: 100%; height: min(70vh, 640px); border: 0; border-radius: 10px 10px 0 0; background: #fff; }
+#readme-dlg .actions { display: flex; justify-content: flex-end; padding: 12px 22px 0; border-top: 1px solid var(--line); }
 #sync-dlg, #prefs-dlg { border: 1px solid var(--line); border-radius: 10px; padding: 0; background: var(--panel); color: var(--fg); width: min(560px, calc(100vw - 32px)); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
 #sync-dlg::backdrop, #prefs-dlg::backdrop { background: rgba(20,18,15,.45); }
 #sync-dlg form, #prefs-dlg form { padding: 20px 22px 16px; }

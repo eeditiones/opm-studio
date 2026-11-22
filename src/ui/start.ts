@@ -6,10 +6,11 @@ import { listDisk, pickFolder, readDisk } from '../project/folder.ts';
 import { deleteProject, getProject, listProjects, projectInFolder } from '../project/store.ts';
 import { hashBytes, type Baseline } from '../project/syncplan.ts';
 import { fromZip, type ProjectFiles } from '../project/zip.ts';
-import { copyExample, initProject, listExamples, listVocabularies } from '../runtime/opm.ts';
+import { copyExample, initProject, listExamples, listProfiles, listVocabularies, type Profile } from '../runtime/opm.ts';
 import { on, state } from '../state.ts';
 import { confirmDelete, notify } from './dialog.ts';
 import { $, el, lastErrorLine } from './dom.ts';
+import { markdownFrame } from './previews/markdown.ts';
 import { setStatus } from './status.ts';
 
 export function showStart(on: boolean): void {
@@ -36,20 +37,22 @@ export async function openSaved(name: string): Promise<void> {
 
 async function createProject(kind: 'example' | 'vocab', what: string): Promise<void> {
   const all = $<HTMLInputElement>('all-tpl').checked, base = $<HTMLInputElement>('base-tpl').checked, cards = document.querySelectorAll<HTMLButtonElement>('.card');
-  cards.forEach(c => c.disabled = true);
+  const create = $<HTMLButtonElement>('new-create');
+  cards.forEach(c => c.disabled = true); create.disabled = true;
   setStatus('Creating project…', 'busy');
   try {
     const name = await uniqueName($<HTMLInputElement>('new-name').value || (kind === 'example' ? what : what + '-project'));
     await persistNow(); state.project = null; // the old project is saved; scaffold into a fresh folder
     state.dir = '/projects/' + name;
-    const sample = (kind === 'example' ? copyExample : initProject)(state.dir, what, all, base);
+    const sample = kind === 'example' ? copyExample(state.dir, what, all, base) : initProject(state.dir, what, all, base, chosenProfiles());
     await openProject(name, snapshot(), { xml: sample });
     $<HTMLInputElement>('new-name').value = '';
+    document.querySelectorAll<HTMLInputElement>('#profiles input').forEach(i => i.checked = false);
   } catch (err) {
     setStatus('Error', 'err');
     void notify('Could not create the project', lastErrorLine(err));
   }
-  cards.forEach(c => c.disabled = false);
+  cards.forEach(c => c.disabled = false); create.disabled = !vocab;
 }
 
 export async function importZip(f: File): Promise<void> {
@@ -113,15 +116,53 @@ function card(title: string, sub: string, onclick: () => void): HTMLButtonElemen
   return b;
 }
 
+const chosenProfiles = () => [...document.querySelectorAll<HTMLInputElement>('#profiles input:checked')].map(i => i.value);
+
+async function showReadme(p: Profile): Promise<void> {
+  const dlg = $<HTMLDialogElement>('readme-dlg');
+  try {
+    $('readme-body').replaceChildren(await markdownFrame(p.readme || `# ${p.name}\n\n${p.description}`));
+  } catch (err) {
+    return void notify('Could not show the readme', lastErrorLine(err), p.name);
+  }
+  dlg.showModal();
+}
+
+function profileCard(p: Profile): HTMLElement {
+  const label = el('label');
+  label.append(el('input', { type: 'checkbox', value: p.name }), el('b', { textContent: p.name }), el('small', { textContent: p.description }));
+  const readme = el('button', { type: 'button', className: 'readme-link', textContent: 'Readme →', ariaLabel: `Readme of ${p.name}`, onclick: () => void showReadme(p) });
+  const c = el('div', { className: 'pcard' });
+  c.append(label, readme);
+  return c;
+}
+
+let vocab = '';
+function pickVocab(v: string): void {
+  vocab = v;
+  document.querySelectorAll<HTMLButtonElement>('#new-cards .card').forEach(c => c.setAttribute('aria-checked', String(c.value === v)));
+  $<HTMLButtonElement>('new-create').disabled = false;
+}
+
 /** Fill the example and vocabulary cards; needs the Python runtime. */
 export function renderCards(): void {
   // the ODD documentation example is left out: any ODD has the editor's Document button
   $('ex-cards').replaceChildren(...listExamples().filter(e => e.name !== 'odd').map(e => card(e.title, e.summary, () => void createProject('example', e.name))));
-  $('new-cards').replaceChildren(...listVocabularies().map(([v, label]) => card(label, 'stub ODD, templates, sample document', () => void createProject('vocab', v))));
+  $('new-cards').replaceChildren(...listVocabularies().map(([v, label]) => {
+    const c = card(label, 'stub ODD, templates, sample document', () => pickVocab(v));
+    c.value = v; c.setAttribute('role', 'radio');
+    return c;
+  }));
+  const profiles = listProfiles();
+  $('profiles').replaceChildren(...profiles.map(profileCard));
+  $('profiles-sec').hidden = !profiles.length;
+  const first = listVocabularies()[0]?.[0];
+  if (first) pickVocab(vocab || first);
 }
 
 export function initStart(): void {
   $('start-close').onclick = () => showStart(false);
+  $('new-create').onclick = () => { if (vocab) void createProject('vocab', vocab); };
   $('proj-import').onclick = () => $('file-zip').click();
   $('proj-folder').onclick = () => void openFolder();
   $<HTMLInputElement>('file-zip').onchange = e => {

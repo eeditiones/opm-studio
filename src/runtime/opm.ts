@@ -11,10 +11,13 @@ const fn = <A extends unknown[], R>(name: string) => (...args: A): R => py.globa
 export const ready = () => py !== undefined;
 export const listExamples = (): Example[] => JSON.parse(fn<[], string>('list_examples')());
 export const listVocabularies = (): Vocabulary[] => JSON.parse(fn<[], string>('list_vocabs')());
+/** A profile a new project can switch on; readme is Markdown, empty without one. */
+export interface Profile { name: string; description: string; readme: string }
+export const listProfiles = (): Profile[] => JSON.parse(fn<[], string>('list_profiles')());
 export const resetDir = fn<[dir: string], void>('reset_dir');
 export const removePath = fn<[path: string], void>('remove_path');
 /** Scaffold an empty project; returns its sample document, relative to dir. */
-export const initProject = fn<[dir: string, vocabulary: string, templates: boolean, base: boolean], string>('init_project');
+export const initProject = fn<[dir: string, vocabulary: string, templates: boolean, base: boolean, profiles: string[]], string>('init_project');
 /** Copy a bundled example; returns its sample document, relative to dir. */
 export const copyExample = fn<[dir: string, example: string, templates: boolean, base: boolean], string>('copy_example');
 

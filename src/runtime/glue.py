@@ -17,6 +17,14 @@ def list_vocabs():
     return json.dumps([[v, labels.get(v, v)] for v in VOCABULARIES])
 
 
+def list_profiles():
+    from opm.profile import available_profiles, profile_readme, top_level_headings
+    return json.dumps([
+        {'name': p.name, 'description': p.description, 'readme': top_level_headings(profile_readme(p.path) or '')}
+        for p in available_profiles()
+    ])
+
+
 def reset_dir(d):
     shutil.rmtree(d, ignore_errors=True)
     Path(d).mkdir(parents=True)
@@ -29,9 +37,10 @@ def remove_path(p):
 
 # Projects made here never get README.md, AGENTS.md, CLAUDE.md or .gitignore:
 # they live in the browser, not in a repository.
-def init_project(d, vocab, templates, base=False):
+def init_project(d, vocab, templates, base=False, profiles=()):
     reset_dir(d)
-    return scaffold(InitOptions(directory=Path(d), vocabulary=vocab, templates=bool(templates), base=bool(base), bare=True)).sample_path
+    profiles = tuple(profiles.to_py() if hasattr(profiles, 'to_py') else profiles)
+    return scaffold(InitOptions(directory=Path(d), vocabulary=vocab, templates=bool(templates), base=bool(base), bare=True, profiles=profiles)).sample_path
 
 
 def copy_example(d, name, templates, base=False):

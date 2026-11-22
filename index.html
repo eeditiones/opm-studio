@@ -122,16 +122,31 @@
   </section>
   <section id="start">
     <div class="start-inner">
-      <h2>Start a project</h2>
-      <p class="hint">A project combines an ODD with its CSS, XML sources, templates and assets. Select an example or start from scratch by selecting one of the templates below.</p>
-      <div class="prow"><input type="text" id="new-name" placeholder="Project name (optional)"><label class="chk" data-tip="Copy all available templates, not just the ones associated with the project"><input type="checkbox" id="all-tpl"> copy all templates</label><label class="chk" data-tip="Also copy the OPM base templates and stylesheets"><input type="checkbox" id="base-tpl"> copy base templates</label></div>
-      <h3>Examples</h3>
-      <div class="cards" id="ex-cards"></div>
-      <h3>New empty project</h3>
-      <div class="cards" id="new-cards"></div>
-      <h3>Saved in this browser</h3>
+      <h2>Open a project</h2>
+      <p class="hint">Continue working on a project saved in this browser, or load one from your computer.</p>
       <div class="plist" id="proj-list"></div>
-      <div class="prow"><button class="btn" id="proj-import">Import .zip…</button><button class="btn" id="proj-folder" data-tip="Open a folder created by opm init and keep it in sync with the browser">Open folder…</button><input type="file" id="file-zip" accept=".zip" hidden><span class="spacer"></span><button class="btn" id="start-close" hidden>Back to project</button></div>
+      <div class="prow"><button class="btn" id="proj-import">Import .zip file…</button><button class="btn" id="proj-folder" data-tip="Open a folder created by opm init and keep it in sync with the browser">Open project folder…</button><input type="file" id="file-zip" accept=".zip" hidden><span class="spacer"></span><button class="btn" id="start-close" hidden>Back to project</button></div>
+      <h2 class="sep">Start a project</h2>
+      <p class="hint">A project combines an ODD with its CSS, XML sources, templates and assets. Start from one of the examples, or create a new project from scratch.</p>
+      <div class="prow"><input type="text" id="new-name" placeholder="Project name (optional)"><label class="chk" data-tip="Copy all available templates, not just the ones associated with the project"><input type="checkbox" id="all-tpl"> copy all templates</label><label class="chk" data-tip="Also copy the OPM base templates and stylesheets"><input type="checkbox" id="base-tpl"> copy base templates</label></div>
+      <div class="choice">
+        <section class="panel">
+          <h3>Start from an example</h3>
+          <p class="hint">A complete project with ODD, templates and sample documents. Click one to open it.</p>
+          <div class="cards" id="ex-cards"></div>
+        </section>
+        <div class="or" aria-hidden="true"><span>or</span></div>
+        <section class="panel">
+          <h3>Create a new project</h3>
+          <h4>Document type</h4>
+          <div class="cards" id="new-cards" role="radiogroup" aria-label="Document type"></div>
+          <div id="profiles-sec" hidden>
+            <h4>Profiles <small>optional, ready-made features you can also add later</small></h4>
+            <div class="cards" id="profiles"></div>
+          </div>
+          <div class="prow end"><button class="btn primary" id="new-create" disabled>Create project</button></div>
+        </section>
+      </div>
     </div>
   </section>
 </main>
@@ -147,6 +162,13 @@
       <button type="button" class="btn" id="dlg-cancel">Cancel</button>
       <button class="btn" id="dlg-ok" value="ok"></button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="readme-dlg">
+  <form method="dialog">
+    <div class="readme" id="readme-body"></div>
+    <div class="actions"><button class="btn primary" value="ok">Close</button></div>
   </form>
 </dialog>
 
