@@ -15,6 +15,7 @@ import { json } from '@codemirror/legacy-modes/mode/javascript';
 import { schemaCompletion } from './xmlCompletion.ts';
 import { allowedElements, xmlCommands } from './xmlCommands.ts';
 import type { Schema } from './xmlSchema.ts';
+import { opmTomlCompletion, opmTomlHover, opmTomlProblems } from './tomlAssist.ts';
 
 export const highlightStyle = HighlightStyle.define([
   { tag: [t.tagName, t.angleBracket, t.typeName, t.className, t.keyword], color: 'var(--tag)' },
@@ -40,6 +41,9 @@ const theme = EditorView.theme({
   '.cm-tooltip': { backgroundColor: 'var(--panel)', color: 'var(--fg)', border: '1px solid var(--btn-line)' },
   '.cm-tooltip.cm-tooltip-lint, .cm-tooltip-hover .cm-tooltip-lint': { backgroundColor: 'var(--panel)', color: 'var(--fg)' },
   '.cm-tooltip.cm-completionInfo': { backgroundColor: 'var(--panel)', color: 'var(--fg)' },
+  '.cm-toml-hover': { padding: '4px 8px', maxWidth: '420px', lineHeight: '1.45' },
+  '.cm-toml-hover .h': { marginBottom: '2px' },
+  '.cm-toml-hover .h span': { color: 'var(--muted)' },
   '.cm-diagnostic': { fontFamily: 'var(--sans)' },
   '.cm-diagnostic-error': { borderLeftColor: 'var(--err)' },
 });
@@ -60,7 +64,8 @@ const jinja = templateTags(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{#[\s\S]*?#\}/g);
 const jinks = templateTags(/\[\[(?!\[)[\s\S]*?\]\]|\[%[\s\S]*?%\]|\[#[\s\S]*?#\]/g);
 
 export type EditorKind = 'xml' | 'odd' | 'css' | 'html' | 'jinja' | 'jinks-html' | 'jinks' | 'toml' | 'python' | '';
-const LANGS: Record<Exclude<EditorKind, ''>, () => Extension[]> = { xml: () => [xml()], odd: () => [xml()], css: () => [css()], html: () => [html(), jinja], jinja: () => [jinja], 'jinks-html': () => [html(), jinks], jinks: () => [jinks], toml: () => [StreamLanguage.define(toml)], python: () => [StreamLanguage.define(python)] };
+const tomlLanguage = StreamLanguage.define(toml);
+const LANGS: Record<Exclude<EditorKind, ''>, () => Extension[]> = { xml: () => [xml()], odd: () => [xml()], css: () => [css()], html: () => [html(), jinja], jinja: () => [jinja], 'jinks-html': () => [html(), jinks], jinks: () => [jinks], toml: () => [tomlLanguage], python: () => [StreamLanguage.define(python)] };
 
 export interface Editor {
   getValue(): string;
@@ -70,6 +75,8 @@ export interface Editor {
   replace(text: string): void;
   /** Check the XML against this schema after each pause in typing, and complete from it; null for none. */
   useSchema(schema: Schema | null): void;
+  /** Check, complete and describe the text as an opm.toml, against opm's schema. */
+  useOpmToml(): void;
   /** Select the next problem the check found, after the cursor. */
   nextProblem(): void;
   /** Put the cursor on a 1-based line and column, and bring it into view. */
@@ -143,6 +150,20 @@ export function createEditor(parent: HTMLElement, onChange: () => void, onValidi
           const r = await schema.complete(s.doc.toString(), pos).catch(() => null);
           return r && !r.inTag ? r.suggestions.filter(x => x.kind === 'element').map(x => ({ name: x.label, detail: x.detail })) : null;
         }),
+      ]) });
+    },
+    useOpmToml() {
+      const check = (v: EditorView): Diagnostic[] => {
+        const found = opmTomlProblems(v.state.doc.toString());
+        // the pill counts errors; unknown keys and old sections are only warnings
+        onValidity(found.filter(d => d.severity === 'error').length);
+        return found;
+      };
+      onValidity('checking');
+      view.dispatch({ effects: schemaExt.reconfigure([
+        linter(check, { delay: VALIDATE_DELAY }), lintGutter(),
+        tomlLanguage.data.of({ autocomplete: opmTomlCompletion }),
+        opmTomlHover,
       ]) });
     },
     nextProblem() {

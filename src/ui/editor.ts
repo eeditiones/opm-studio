@@ -39,6 +39,7 @@ function show(p: string): void {
   const text = readText(p), kind = editorKind(p);
   editor.setValue(text, kind);
   if (kind === 'xml') editor.useSchema(schemaFor(p, text));
+  else if (p === 'opm.toml' || p.endsWith('/opm.toml')) editor.useOpmToml();
 }
 
 function render(): void {
