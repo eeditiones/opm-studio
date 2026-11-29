@@ -1,5 +1,6 @@
 // ── boot: wire the panes, load Python and opm, reopen the last project ────
 import { lastProject } from './actions.ts';
+import { state } from './state.ts';
 import { initAutosave } from './project/autosave.ts';
 import { initSync } from './project/sync.ts';
 import { getProject } from './project/store.ts';
@@ -18,6 +19,7 @@ import { initSwitcher } from './ui/switcher.ts';
 import { initSyncUi } from './ui/sync.ts';
 import { initTheme } from './ui/theme.ts';
 import { initTips } from './ui/tip.ts';
+import { initTour, maybeStartTour } from './ui/tour.ts';
 import { initUploads } from './ui/uploads.ts';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -29,6 +31,7 @@ initOutput();
 initTips();
 initUploads();
 initStart();
+initTour();
 initSwitcher();
 initTheme();
 initPrefs();
@@ -49,6 +52,7 @@ try {
   } else showStart(true);
   splash('Ready', 100);
   hideSplash();
+  if (!state.project) setTimeout(maybeStartTour, 400); // after the splash fades
 } catch (err) {
   splashFailed(err);
   throw err;

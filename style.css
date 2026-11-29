@@ -262,6 +262,12 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 #start.on { display: block; }
 .start-inner { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 .start-inner h2 { margin: 0 0 .25rem; }
+.tour-tip { display: flex; align-items: center; gap: .75rem; margin: 0 0 1.5rem; padding: .65rem .75rem .65rem 1rem; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-soft); color: var(--fg); }
+.tour-tip svg { flex: none; color: var(--accent); }
+.tour-tip span { flex: 1; }
+.tour-tip .btn { flex: none; }
+/* once the start page's tour has run, its banner gives way to the compass in the top bar, which also runs the project tour */
+.tour-seen .tour-tip, .starting:not(.tour-seen):not(.touring) #tour-btn { display: none; }
 .start-inner h2.sep { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .start-inner h3 { margin: 1.5rem 0 .5rem; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
 .hint { color: var(--muted); }
@@ -473,3 +479,18 @@ odd-editor .param, odd-editor .rendition { align-items: flex-start; }
 odd-editor .param > .inline, odd-editor .param > button, odd-editor .rendition > button { margin-top: 20px; }
 odd-editor .schema-violation { border-left: 2px solid var(--amber); padding-left: 6px; }
 odd-editor .nested model-card { margin-top: 6px; }
+
+/* guided tour (driver.js) */
+.driver-popover.opm-tour { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.25); font-family: var(--sans); max-width: 320px; }
+.driver-popover.opm-tour .driver-popover-title { font: 600 15px var(--sans); }
+.driver-popover.opm-tour .driver-popover-description { font: 13px/1.5 var(--sans); color: var(--muted); }
+.driver-popover.opm-tour .driver-popover-progress-text { color: var(--faint); font-size: 12px; }
+.driver-popover.opm-tour .driver-popover-close-btn { color: var(--muted); }
+.driver-popover.opm-tour .driver-popover-footer-btn { font: 500 12.5px var(--sans); text-shadow: none; padding: 4px 10px; border: 1px solid var(--btn-line); border-radius: 6px; background: var(--panel); color: var(--fg); }
+.driver-popover.opm-tour .driver-popover-footer-btn:hover { background: var(--hover); }
+.driver-popover.opm-tour .driver-popover-next-btn { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.driver-popover.opm-tour .driver-popover-next-btn:hover { background: var(--accent); filter: brightness(1.1); }
+.driver-popover.opm-tour .driver-popover-arrow-side-left { border-left-color: var(--panel); }
+.driver-popover.opm-tour .driver-popover-arrow-side-right { border-right-color: var(--panel); }
+.driver-popover.opm-tour .driver-popover-arrow-side-top { border-top-color: var(--panel); }
+.driver-popover.opm-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--panel); }
