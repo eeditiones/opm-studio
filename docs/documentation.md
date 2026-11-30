@@ -6,21 +6,30 @@ This page describes the parts of OPM Studio and what you can do with them. If yo
 
 Go to [OPM Studio](https://studio.e-editiones.org/). The first visit downloads the processing environment, which can take a minute. Later visits load from the browser's cache and also work offline.
 
+OPM Studio counts a few anonymous usage events, such as a project being created or reopened, with [GoatCounter](https://www.goatcounter.com/). Nothing from your projects is sent, and no cookies are set. The numbers help us report to the bodies funding the project.
+
 ## Project page
 
 The project page is where you create, open and import projects. It opens when no project is loaded, or when you choose **All projects…** from the project menu.
 
-![The project page](/screenshots/start.png)
+<img src="/screenshots/start.png" alt="The project page" width="640">
 
-**Examples** creates a project from one of the bundled examples. **New empty project** creates one with a minimal sample document, the standard templates and an ODD which inherits the default rules for TEI, DocBook or JATS. Enter a name first if you like; otherwise one is chosen for you.
+On your first visit, a banner at the top offers a short tour of this page. The compass icon in the top bar runs it again at any time; inside a project it shows the editor window instead.
+
+**Open a project** lists the projects saved in this browser. **Open** reopens one, ✕ deletes it. **Import .zip file…** turns an exported project into a new one, and **Open project folder…** opens a project folder on disk (see [Directory synchronization](#directory-synchronization)). While a project is open, **Back to project** returns to it.
+
+**Start a project** offers two ways to begin. Enter a name first if you like; otherwise one is chosen for you.
+
+- **Start from an example** creates a complete project with ODD, templates and sample documents. Click a card to open it.
+- **Create a new project** starts from scratch. Pick the **document type** (TEI, DocBook or JATS) and click **Create project**. The project gets a minimal sample document, the standard templates and an ODD which inherits the default rules for that document type.
+
+You can also tick one or more **profiles**. A profile adds a ready-made feature to the project, such as a register of the people and places a document mentions, links to the previous and next letter of a correspondence, a facsimile viewer or a search for the chunked site. **Readme** explains what each one does and what it expects of your documents. You can also add a profile later, by listing it under `profiles` in the `[project]` section of `opm.toml`.
 
 Two options control which templates a new project gets. **Copy all templates** adds the optional templates shipped with `opm`, not only the one the project defines as default. **Copy base templates** also adds the base template for the basic layout and associated stylesheets.
 
-**Saved in this browser** lists your projects. **Open** reopens one, ✕ deletes it. **Import .zip…** turns an exported project into a new one, and **Open folder…** opens a project folder on disk (see [Directory synchronization](#directory-synchronization)).
-
 Projects are stored in the browser and saved as you type. Clearing the browser's site data removes them, so use **Export .zip** (the download arrow in the top bar) to keep a copy. The zip is an ordinary opm project: unzip and run it with the `opm` command-line tool, or bring it back with **Import .zip…**.
 
-While a project is open, click its name in the top bar to switch to another project or to return to this page.
+While a project is open, click its name in the top bar to switch to another project, to return to this page, or to link the project to a folder on disk.
 
 <img src="/screenshots/project-menu.png" alt="The project menu" width="520">
 
@@ -42,7 +51,7 @@ A fourth file, `opm.toml`, ties everything together. It names the ODD to use, th
 
 The editor window has three parts: the files on the left, the editor in the middle and the output on the right. The output pane shows the open XML document transformed with the project's ODD.
 
-![The editor window: files, editor and the PDF output of the monograph example](/screenshots/workspace.png)
+![The editor window: files, editor and the print output of the monograph example](/screenshots/workspace.png)
 
 Above the file list, the **Pipeline** box shows which files take part in the current transformation: the source document, the ODD and, for formats which use one, the template. Click an entry to open the file. The file list marks the same files with their role as well.
 
@@ -50,11 +59,24 @@ Above the file list, the **Pipeline** box shows which files take part in the cur
 
 Clicking an XML file in the `data` folder opens it and also makes it the document being transformed. There is no need to save: the output is refreshed a moment after you stop typing.
 
+The arrows at the right end of the editor's and the output's toolbar enlarge that pane to the whole window; click again to go back. Drag the border between editor and output to change their widths, or double-click it to reset them.
+
 ### Output formats
 
-Use the buttons at the top of the output pane to switch formats. **web** shows a single HTML page, **print** an HTML page laid out for printing (paged on screen with [Paged.js](https://pagedjs.org); **Print** opens the browser print dialog), and **typst** a PDF. Formats that cannot be previewed, such as **epub** and **docx**, offer a download instead.
+Use the buttons at the top of the output pane to switch formats. Point at a button to see what it produces.
 
-The **chunk** format is based on **web**, but produces complex output: it paginates one or more source documents, therefore producing an entire website of linked pages instead of just a single output.
+- **web** shows a single HTML page.
+- **print** shows an HTML page laid out for printing, paged on screen with [Paged.js](https://pagedjs.org). **Print** opens the browser's print dialog.
+- **markdown** shows the Markdown text rendered as HTML.
+- **typst** compiles the output to PDF.
+- **json** is not a rendering: it lists which rule of the ODD handled each element. Use it to find out why something looks the way it does.
+- **epub** and **docx** cannot be previewed, so they offer a download instead.
+
+Where a format has a text form, **Rendered** and **HTML** (or **PDF** and **Typst**) switch between the preview and the code. The download button next to them saves the output, and the line at the bottom of the pane shows the `opm` command which produces the same result outside the browser.
+
+The **chunk** format is based on **web**, but splits the output into an entire website of linked pages instead of a single one. How it splits is set under `[chunking]` in `opm.toml`. **Document** chunks just the open document, again after every edit. **Collection** chunks every XML file in the document's folder into one site, with an index page listing them. As this takes longer, a collection is only built on request: after editing, click **Rebuild** to bring it up to date. The download button saves the site as a zip.
+
+![The correspondence example chunked as a collection: an index page leading to every letter](/screenshots/chunk-collection.png)
 
 For the formats which use a template, the **Template** menu below the format buttons lets you choose another one from the `templates` folder.
 
@@ -126,13 +148,21 @@ The preferences (the sliders icon in the top bar) set the editor's font and size
 
 **Surround with element** asks for the element's name below the text. When the document has a schema, it lists the elements the schema allows at that point, with a short description of each: type to narrow the list, choose with the arrow keys and press <kbd>Enter</kbd>. Only elements from the list are accepted. To add attributes, press <kbd>Tab</kbd> to complete the name and type them after it, e.g. `persName ref="#gorbachev"`. Without a schema, any name may be typed.
 
+## Editing opm.toml
+
+`opm.toml` is checked and completed too, against the list of settings `opm` understands. Misspelled or unknown settings are flagged as warnings, with a suggestion where one is close (*Did you mean "odd"?*). Values of the wrong kind, such as text where a number belongs, are errors. If `opm.toml` cannot be read at all, for example because a quote is missing, the transformation stops and the output pane says where the problem is.
+
+![Completing a setting in opm.toml, with its description](/screenshots/opm-toml.png)
+
+Start typing a setting and the editor offers the ones the current section may hold, with a short description of each; after `[` it offers section names, and after `=` the allowed values. Point at a setting or section name to see what it does and what its default is. The [opm documentation](https://opm.e-editiones.org/guide/configuration/) has the full list.
+
 ## Autocompletion and validation
 
 While you edit an XML document, the editor checks it against its schema and suggests what may come next.
 
 **Autocompletion.** Type `<` and the editor offers the elements allowed at that point, in document order: right after `<TEI>`, only `<teiHeader>`. Inside a start tag it offers the attributes not yet written, and inside an attribute value the values the schema lists. Each comes with a short description where the schema has one. Between tags, press <kbd>Ctrl</kbd>+<kbd>Space</kbd> (on a Mac, <kbd>Option</kbd>+<kbd>I</kbd> works too) to insert a whole element.
 
-**Validation.** After a short pause in typing, problems are underlined, marked with a dot beside the line number, and explained when you point at them, for example *`<div>` is not allowed here* or *"maybe" is not a valid value for @cert*.
+**Validation.** After a short pause in typing, problems are underlined, marked with a dot beside the line number, and explained when you point at them, for example *`<div>` is not allowed here* or *"maybe" is not a valid value for @cert*. The badge above the editor sums up the result: **Valid**, or the number of errors. Click it to jump to the next problem.
 
 ### Using a RELAX NG schema
 

@@ -26,16 +26,16 @@ Open [OPM Studio](https://studio.e-editiones.org/). The very first visit downloa
 
 A project is simply a folder which holds your XML documents, the ODD with your rendering rules, and the templates which frame the output. OPM Studio keeps it in your browser.
 
-On the project page, type `my-edition` into the field **Project name**. Then click the **TEI** card under **New empty project**.
+On the project page, under **Start a project**, type `my-edition` into the field **Project name**. Further down, under **Create a new project**, make sure the **TEI** card is selected, and click **Create project**. Leave the profiles unticked for now.
 
-![The project page of OPM Studio](/screenshots/start.png)
+<img src="/screenshots/start.png" alt="The project page of OPM Studio" width="640">
 
 OPM Studio creates the project and opens it. On the left you see its files:
 
 | Path | What it is for |
 | --- | --- |
 | `data/` | your XML documents. There is already a small `sample.xml` in it. |
-| `odd/custom.odd` | your rendering rules. It starts out empty and inherits sensible defaults for all common TEI elements. |
+| `odd/custom.odd` | your rendering rules. It starts out empty and inherits sensible defaults for all common TEI elements. `custom.css` beside it is the ODD's own stylesheet. |
 | `templates/` | the page layout and stylesheet wrapped around your text |
 | `opm.toml` | the project settings |
 | `extensions/` | a place for your own XPath functions, written in Python. You can ignore it for now. |
@@ -124,5 +124,6 @@ The line at the bottom of the output pane shows the `opm` command which produces
 
 ## Next steps
 
-- Open one of the **Examples** on the project page to see what a finished project looks like, and try the **chunk** format to turn a long document into a website of linked pages.
+- Open one of the examples on the project page to see what a finished project looks like, and try the **chunk** format to turn a long document, or a whole folder of them, into a website of linked pages.
+- Create another project with a profile ticked, such as **registers**, to see what ready-made features can add.
 - Read the [documentation](/documentation) for everything else OPM Studio can do, from uploading files to keeping a project in sync with a folder on your disk.
