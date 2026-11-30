@@ -7,6 +7,7 @@ import { emit, state } from '../state.ts';
 import { ask } from './dialog.ts';
 import { $ } from './dom.ts';
 import { importZip } from './start.ts';
+import { trackAdded } from '../telemetry.ts';
 
 interface Batch { hasOdd: boolean; odds: string[] }
 const looksLikeOdd = (name: string, text: string) => extOf(name) === 'odd' || /<schemaSpec/.test(text.slice(0, 20000));
@@ -43,10 +44,12 @@ async function takeFiles(list: FileList | File[], folder?: string): Promise<void
   const batch: Batch = { hasOdd: odds.length > 0, odds: odds.map(o => o.data) };
   const roots = schemaRoots(items);
   let last = '', newOdd = '', newXml = '', newSchema = '';
+  const added: { path: string; odd: boolean }[] = [];
   for (const it of items) {
     const dir = folder ?? targetDir(it.name, typeof it.data === 'string' ? it.data : '', batch);
     const p = dir + it.name;
     writeFile(p, it.data); last = p;
+    added.push({ path: p, odd: odds.some(o => o.name === it.name) });
     if (odds.some(o => o.name === it.name)) newOdd = p;
     else if (/^(xml|tei|xhtml)$/.test(extOf(p)) && dir === 'data/') newXml = p;
     else if (roots.length === 1 && it.name === roots[0]) newSchema = p;
@@ -57,6 +60,7 @@ async function takeFiles(list: FileList | File[], folder?: string): Promise<void
   if (newSchema && tomlString(config(), 'editor', 'schema') !== newSchema && await ask({ title: 'Use as project schema?', name: newSchema, text: ' was added. Make it the schema the editor checks documents against and suggests elements and attributes from, for every document without an <?xml-model?> of its own?', ok: 'Use it' })) {
     writeFile('opm.toml', setToml(readText('opm.toml'), 'editor', 'schema', newSchema));
   }
+  trackAdded(added, 'upload');
   if (newXml) state.xml = newXml;
   emit('files', 'source');
   showFile(last);

@@ -268,6 +268,8 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .tour-tip .btn { flex: none; }
 /* once the start page's tour has run, its banner gives way to the compass in the top bar, which also runs the project tour */
 .tour-seen .tour-tip, .starting:not(.tour-seen):not(.touring) #tour-btn { display: none; }
+.start-foot { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.start-foot a { color: inherit; }
 .start-inner h2.sep { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .start-inner h3 { margin: 1.5rem 0 .5rem; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
 .hint { color: var(--muted); }

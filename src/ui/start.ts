@@ -12,6 +12,7 @@ import { confirmDelete, notify } from './dialog.ts';
 import { $, el, lastErrorLine } from './dom.ts';
 import { markdownFrame } from './previews/markdown.ts';
 import { setStatus } from './status.ts';
+import { track } from '../telemetry.ts';
 
 export function showStart(on: boolean): void {
   $('start').classList.toggle('on', on);
@@ -32,7 +33,9 @@ async function uniqueName(want: string): Promise<string> {
 
 export async function openSaved(name: string): Promise<void> {
   const p = await getProject(name);
-  if (p) await openProject(name, p.files, p.meta);
+  if (!p) return;
+  await openProject(name, p.files, p.meta);
+  track('project-reopen', 'Project reopened');
 }
 
 async function createProject(kind: 'example' | 'vocab', what: string): Promise<void> {
@@ -46,6 +49,7 @@ async function createProject(kind: 'example' | 'vocab', what: string): Promise<v
     state.dir = '/projects/' + name;
     const sample = kind === 'example' ? copyExample(state.dir, what, all, base) : initProject(state.dir, what, all, base, chosenProfiles());
     await openProject(name, snapshot(), { xml: sample });
+    track(kind === 'example' ? `project-new/example/${what}` : `project-new/${what}`, kind === 'example' ? `New project from example ${what}` : `New ${what} project`);
     $<HTMLInputElement>('new-name').value = '';
     document.querySelectorAll<HTMLInputElement>('#profiles input').forEach(i => i.checked = false);
   } catch (err) {
@@ -59,6 +63,7 @@ export async function importZip(f: File): Promise<void> {
   try {
     const files = fromZip(new Uint8Array(await f.arrayBuffer()));
     await openProject(await uniqueName(f.name.replace(/\.zip$/i, '')), files);
+    track('project-new/zip', 'New project from a zip');
   } catch (err) {
     showStart(true);
     void notify('Could not read the zip', (err as Error).message);
@@ -81,6 +86,7 @@ async function openFolder(): Promise<void> {
       sync[p] = { hash: hashBytes(bytes), mtime: f.mtime, size: f.size };
     }
     await openProject(await uniqueName(dir.name), files, { folder: dir, sync });
+    track('project-new/folder', 'New project from a folder');
     setStatus('Ready');
   } catch (err) {
     setStatus('Error', 'err');

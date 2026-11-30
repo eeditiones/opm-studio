@@ -1,6 +1,7 @@
 // ── explorer: the pipeline summary and the file tree ──────────────────────
 import { openFile, showFile } from '../actions.ts';
 import { TEMPLATE_KIND } from '../config.ts';
+import { trackAdded } from '../telemetry.ts';
 import { abs, base, dirOf, exists, firstXml, renamePath, walk, writeFile, type Entry } from '../project/fs.ts';
 import { pipelineFiles, roleOf } from '../project/pipeline.ts';
 import { removePath } from '../runtime/opm.ts';
@@ -100,7 +101,7 @@ async function renameEntry(f: Entry): Promise<void> {
 async function newFile(): Promise<void> {
   const p = (await ask({ title: 'New file', text: 'Path, relative to the project root, e.g. templates/my.html.tpl.', ok: 'Create', input: 'templates/' }))?.trim();
   if (!p || p.endsWith('/')) return;
-  if (!exists(p)) { writeFile(p, ''); emit('files'); }
+  if (!exists(p)) { writeFile(p, ''); emit('files'); trackAdded([{ path: p, odd: /\.odd$/i.test(p) }], 'new'); }
   openFile(p);
 }
 
