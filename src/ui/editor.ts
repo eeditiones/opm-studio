@@ -5,7 +5,7 @@ import { base, dirOf, exists, extOf, isOdd, normPath, readBytes, readText, write
 import { roleOf } from '../project/pipeline.ts';
 import { isText } from '../project/zip.ts';
 import { emit, on, state } from '../state.ts';
-import { createEditor, type EditorKind, type Validity } from './codemirror.ts';
+import { createEditor, type EditorKind, type Validity, type ViewMark } from './codemirror.ts';
 import { schemaFor } from './xmlSchema.ts';
 import { $, el } from './dom.ts';
 import { icon } from './icons.ts';
@@ -18,6 +18,9 @@ let editor: ReturnType<typeof createEditor>;
 let oddEditor: OddEditor;
 /** The ODD the visual editor last showed, so reopening it keeps the selection. */
 let oddShown = '';
+/** The file in the source editor, and where the reader stood in each file shown there. */
+let sourceShown = '';
+const marks = new Map<string, ViewMark>();
 
 function editorKind(p: string): EditorKind {
   const e = extOf(p), n = base(p);
@@ -41,10 +44,16 @@ function show(p: string): void {
   editor.setValue(text, kind);
   if (kind === 'xml') editor.useSchema(schemaFor(p, text));
   else if (p === 'opm.toml' || p.endsWith('/opm.toml')) editor.useOpmToml();
+  const m = marks.get(p);
+  if (m) editor.restore(m);
+  sourceShown = p;
 }
 
 function render(): void {
   const p = state.file, text = !!p && isText(p), visual = visualOdd(p);
+  // taken before the editor is hidden, which loses its scroll position
+  if (sourceShown && !$('src').hidden) marks.set(sourceShown, editor.mark());
+  sourceShown = '';
   $('src').hidden = !text || visual; $('oddvis').hidden = !visual; $('preview').hidden = text || visual;
   // the pill speaks for the source editor only
   if (visual || !text) renderValidity(null);

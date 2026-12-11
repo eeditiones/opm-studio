@@ -1,5 +1,5 @@
 import { EditorView, basicSetup } from 'codemirror';
-import { EditorState, Compartment, type Extension } from '@codemirror/state';
+import { EditorState, Compartment, type EditorSelection, type Extension, type StateEffect, type Text } from '@codemirror/state';
 import { keymap, lineNumbers, Decoration, ViewPlugin, MatchDecorator, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
@@ -81,7 +81,13 @@ export interface Editor {
   nextProblem(): void;
   /** Put the cursor on a 1-based line and column, and bring it into view. */
   goTo(line: number, column?: number): void;
+  /** Where the reader stands in the text: scroll position and selection. */
+  mark(): ViewMark;
+  /** Go back to a mark, if the text is still the one it was taken on. */
+  restore(m: ViewMark): void;
 }
+
+export interface ViewMark { doc: Text; selection: EditorSelection; scroll: StateEffect<unknown> }
 
 /** How the text shown stands against its schema: not checked, being checked, or the number of problems. */
 export type Validity = null | 'checking' | number;
@@ -175,6 +181,10 @@ export function createEditor(parent: HTMLElement, onChange: () => void, onValidi
       const pos = l.from + Math.min(Math.max(column - 1, 0), l.length);
       view.focus();
       view.dispatch({ selection: { anchor: pos }, effects: EditorView.scrollIntoView(pos, { y: 'center' }) });
+    },
+    mark: () => ({ doc: view.state.doc, selection: view.state.selection, scroll: view.scrollSnapshot() }),
+    restore(m) {
+      if (view.state.doc.eq(m.doc)) view.dispatch({ selection: m.selection, effects: m.scroll });
     },
     replace(text) {
       const old = view.state.doc.toString();
