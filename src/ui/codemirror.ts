@@ -11,7 +11,7 @@ import { html } from '@codemirror/lang-html';
 import { StreamLanguage } from '@codemirror/language';
 import { toml } from '@codemirror/legacy-modes/mode/toml';
 import { python } from '@codemirror/legacy-modes/mode/python';
-import { json } from '@codemirror/legacy-modes/mode/javascript';
+import { stex } from '@codemirror/legacy-modes/mode/stex';
 import { schemaCompletion } from './xmlCompletion.ts';
 import { allowedElements, xmlCommands } from './xmlCommands.ts';
 import type { Schema } from './xmlSchema.ts';
@@ -63,9 +63,9 @@ const jinja = templateTags(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{#[\s\S]*?#\}/g);
 // jinks: [[ ]], [% %], [# #]; in Typst content brackets wrap an expression, [[[ x ]]], so a tag starts at the last [[
 const jinks = templateTags(/\[\[(?!\[)[\s\S]*?\]\]|\[%[\s\S]*?%\]|\[#[\s\S]*?#\]/g);
 
-export type EditorKind = 'xml' | 'odd' | 'css' | 'html' | 'jinja' | 'jinks-html' | 'jinks' | 'toml' | 'python' | '';
+export type EditorKind = 'xml' | 'odd' | 'css' | 'html' | 'jinja' | 'jinks-html' | 'jinks' | 'toml' | 'python' | 'stex' | '';
 const tomlLanguage = StreamLanguage.define(toml);
-const LANGS: Record<Exclude<EditorKind, ''>, () => Extension[]> = { xml: () => [xml()], odd: () => [xml()], css: () => [css()], html: () => [html(), jinja], jinja: () => [jinja], 'jinks-html': () => [html(), jinks], jinks: () => [jinks], toml: () => [tomlLanguage], python: () => [StreamLanguage.define(python)] };
+const LANGS: Record<Exclude<EditorKind, ''>, () => Extension[]> = { xml: () => [xml()], odd: () => [xml()], css: () => [css()], html: () => [html(), jinja], jinja: () => [jinja], 'jinks-html': () => [html(), jinks], jinks: () => [jinks], toml: () => [tomlLanguage], python: () => [StreamLanguage.define(python)], stex: () => [StreamLanguage.define(stex)] };
 
 export interface Editor {
   getValue(): string;
@@ -188,14 +188,14 @@ export function createEditor(parent: HTMLElement, onChange: () => void, onValidi
 }
 
 /** Read-only, highlighted view of generated output. */
-export function createViewer(parent: HTMLElement, text: string, kind: EditorKind | 'json'): EditorView {
+export function createViewer(parent: HTMLElement, text: string, kind: EditorKind): EditorView {
   return new EditorView({
     parent,
     state: EditorState.create({
       doc: text,
       extensions: [
         EditorState.readOnly.of(true), EditorView.lineWrapping, lineNumbers(), theme, syntaxHighlighting(highlightStyle),
-        kind === 'json' ? StreamLanguage.define(json) : kind ? LANGS[kind]() : [],
+        kind ? LANGS[kind]() : [],
       ],
     }),
   });

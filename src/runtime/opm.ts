@@ -11,8 +11,8 @@ const fn = <A extends unknown[], R>(name: string) => (...args: A): R => py.globa
 export const ready = () => py !== undefined;
 export const listExamples = (): Example[] => JSON.parse(fn<[], string>('list_examples')());
 export const listVocabularies = (): Vocabulary[] => JSON.parse(fn<[], string>('list_vocabs')());
-/** A profile a new project can switch on; readme is Markdown, empty without one. */
-export interface Profile { name: string; description: string; readme: string }
+/** A profile a new project can switch on; readme is Markdown, empty without one; vocabularies empty for any. */
+export interface Profile { name: string; description: string; readme: string; vocabularies: string[] }
 export const listProfiles = (): Profile[] => JSON.parse(fn<[], string>('list_profiles')());
 export const resetDir = fn<[dir: string], void>('reset_dir');
 export const removePath = fn<[path: string], void>('remove_path');
@@ -47,3 +47,10 @@ export const installTei = fn<[gz: Uint8Array], void>('install_tei');
 
 /** Text of an ODD shipped with opm, such as teipublisher.odd, or undefined. */
 export const packagedOdd = (name: string): string | undefined => fn<[string], string | undefined>('packaged_odd_text')(name) ?? undefined;
+
+export type SkeletonKind = 'odd' | 'css' | 'html' | 'print' | 'typ' | 'xml';
+/** The skeleton opm init writes for kind in a project of vocabulary, with the files it needs beside it. */
+export const skeleton = (kind: SkeletonKind, vocabulary: string): { text: string; extra: Record<string, string> } =>
+  JSON.parse(fn<[string, string], string>('skeleton')(kind, vocabulary));
+/** The vocabulary opm init made the project at root for (.opm/init.json); '' when it does not say. */
+export const projectVocabulary = fn<[root: string], string>('project_vocabulary');

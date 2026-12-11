@@ -2,9 +2,10 @@
 import { openFile, showFile } from '../actions.ts';
 import { TEMPLATE_KIND } from '../config.ts';
 import { trackAdded } from '../telemetry.ts';
-import { abs, base, dirOf, exists, firstXml, renamePath, walk, writeFile, type Entry } from '../project/fs.ts';
-import { pipelineFiles, roleOf } from '../project/pipeline.ts';
-import { removePath } from '../runtime/opm.ts';
+import { setToml } from '@teipublisher/oddity-language-server/edit';
+import { abs, base, dirOf, exists, firstXml, readText, renamePath, walk, writeFile, type Entry } from '../project/fs.ts';
+import { pipelineFiles, roleOf, vocabularyOf } from '../project/pipeline.ts';
+import { projectVocabulary, removePath, skeleton, type SkeletonKind } from '../runtime/opm.ts';
 import { emit, on, state } from '../state.ts';
 import { ask, confirmDelete, notify } from './dialog.ts';
 import { $, el } from './dom.ts';
@@ -17,7 +18,8 @@ function renderTree(): void {
   tree.replaceChildren();
   renderPipeline();
   if (!state.project) return;
-  const items = walk(), pipeline = pipelineFiles();
+  // .opm/ is opm's own bookkeeping (init.json): saved and synced, but not shown
+  const items = walk().filter(f => !/^\.opm(\/|$)/.test(f.path)), pipeline = pipelineFiles();
   const sorted = [...items.filter(f => f.path === 'opm.toml'), ...foldersFirst(items).filter(f => f.path !== 'opm.toml')];
   for (const f of sorted) {
     if ([...collapsed].some(c => f.path.startsWith(c + '/'))) continue;
@@ -25,7 +27,10 @@ function renderTree(): void {
     const row = el('div', { className: 'row' + (f.dir ? ' dir' : '') + (f.path === state.file ? ' sel' : '') });
     row.style.setProperty('--d', String(f.path.split('/').length - 1));
     row.dataset.path = f.path; row.dataset.dir = f.dir ? '1' : '';
-    row.innerHTML = '<span class="cr"></span><span class="tg"></span><span class="nm"></span><span class="rd"></span><span class="act"><button data-a="ren" aria-label="Rename">✎</button><button data-a="del" aria-label="Delete">✕</button></span>';
+    // an ODD not in use gets a button that makes the transforms use it
+    const use = !f.dir && /\.odd$/i.test(f.path) && f.path !== pipeline.odd
+      ? '<button data-a="use" class="use" aria-label="Use for transforms" data-tip="Use this ODD for transforms">▶</button>' : '';
+    row.innerHTML = `<span class="cr"></span><span class="tg"></span><span class="nm"></span><span class="rd"></span><span class="act">${use}<button data-a="ren" aria-label="Rename">✎</button><button data-a="del" aria-label="Delete">✕</button></span>`;
     const [cr, tg, nm, rd] = row.children as unknown as HTMLElement[];
     cr.textContent = f.dir ? (collapsed.has(f.path) ? '▸' : '▾') : '';
     tg.textContent = f.dir ? '' : icon(f.path);
@@ -35,6 +40,7 @@ function renderTree(): void {
       const a = (e.target as Element).closest('button')?.dataset.a;
       if (a === 'del') return void deleteEntry(f);
       if (a === 'ren') return void renameEntry(f);
+      if (a === 'use') return useOdd(f.path);
       if (f.dir) { collapsed.has(f.path) ? collapsed.delete(f.path) : collapsed.add(f.path); renderTree(); }
       else openFile(f.path);
     };
@@ -98,10 +104,65 @@ async function renameEntry(f: Entry): Promise<void> {
   showFile(re(state.file));
 }
 
+
+/** Where a new file of kind goes, numbered if that path is taken. */
+function suggestPath(kind: string): string {
+  const p = ({ odd: 'odd/custom.odd', css: 'odd/custom.css', html: 'templates/document.html.tpl', print: 'templates/print.html.tpl', typ: 'templates/document.typ.tpl', xml: 'data/document.xml' } as Record<string, string>)[kind];
+  if (!p) return 'templates/';
+  const [, stem, ext] = p.match(/^(.*?)(\.[^/]*)$/)!;
+  let q = p;
+  for (let i = 2; exists(q); i++) q = `${stem}-${i}${ext}`;
+  return q;
+}
+
+/** Ask what to create: kind and path; null when cancelled. */
+function askNew(): Promise<{ kind: SkeletonKind | ''; vocab: string; path: string } | null> {
+  const dlg = $<HTMLDialogElement>('new-dlg'), kind = $<HTMLSelectElement>('new-kind');
+  const path = $<HTMLInputElement>('new-path');
+  // the vocabulary the project was made for (.opm/init.json); without one, the document's in use
+  const vocab = projectVocabulary(state.dir) || vocabularyOf(state.xml && exists(state.xml) ? readText(state.xml) : '') || 'tei';
+  let suggested = '';
+  const update = () => {
+    // a path the user typed stays; a suggested one follows the choices
+    if (!path.value || path.value === suggested) path.value = suggested = suggestPath(kind.value);
+  };
+  kind.onchange = update;
+  path.value = ''; update();
+  $('new-cancel').onclick = () => dlg.close('cancel');
+  return new Promise(resolve => {
+    dlg.returnValue = '';
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'
+      ? { kind: kind.value as SkeletonKind | '', vocab, path: path.value.trim() } : null), { once: true });
+    dlg.showModal();
+    kind.focus();
+  });
+}
+
+/** Make the transforms use odd, as [transform] odd in opm.toml. */
+function useOdd(odd: string): void {
+  writeFile('opm.toml', setToml(readText('opm.toml'), 'transform', 'odd', odd));
+  // files too: an open opm.toml picks up the change
+  emit('files', 'config');
+}
+
 async function newFile(): Promise<void> {
-  const p = (await ask({ title: 'New file', text: 'Path, relative to the project root, e.g. templates/my.html.tpl.', ok: 'Create', input: 'templates/' }))?.trim();
-  if (!p || p.endsWith('/')) return;
-  if (!exists(p)) { writeFile(p, ''); emit('files'); trackAdded([{ path: p, odd: /\.odd$/i.test(p) }], 'new'); }
+  const r = await askNew();
+  if (!r || !r.path || r.path.endsWith('/')) return;
+  const p = r.path;
+  if (exists(p)) return void notify('Already exists', ' exists already.', p);
+  let text = '';
+  if (r.kind) {
+    const sk = skeleton(r.kind, r.vocab);
+    text = sk.text;
+    // the ODD names its stylesheet: point it at the one beside it with the same name
+    if (r.kind === 'odd') text = text.replace(/(<rendition[^>]*\ssource=")[^"]+\.css"/, `$1${base(p).replace(/\.odd$/i, '')}.css"`);
+    for (const [q, t] of Object.entries(sk.extra)) if (!exists(q)) writeFile(q, t);
+  }
+  writeFile(p, text);
+  emit('files');
+  // a new ODD builds on the stock one: it is made to be used, so the pipeline switches to it
+  if (r.kind === 'odd') useOdd(p);
+  trackAdded([{ path: p, odd: r.kind === 'odd' || /\.odd$/i.test(p) }], 'new');
   openFile(p);
 }
 

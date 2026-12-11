@@ -25,8 +25,6 @@ On your first visit, a banner at the top offers a short tour of this page. The c
 
 You can also tick one or more **profiles**. A profile adds a ready-made feature to the project, such as a register of the people and places a document mentions, links to the previous and next letter of a correspondence, a facsimile viewer or a search for the chunked site. **Readme** explains what each one does and what it expects of your documents. You can also add a profile later, by listing it under `profiles` in the `[project]` section of `opm.toml`.
 
-Two options control which templates a new project gets. **Copy all templates** adds the optional templates shipped with `opm`, not only the one the project defines as default. **Copy base templates** also adds the base template for the basic layout and associated stylesheets.
-
 Projects are stored in the browser and saved as you type. Clearing the browser's site data removes them, so use **Export .zip** (the download arrow in the top bar) to keep a copy. The zip is an ordinary opm project: unzip and run it with the `opm` command-line tool, or bring it back with **Import .zip…**.
 
 While a project is open, click its name in the top bar to switch to another project, to return to this page, or to link the project to a folder on disk.
@@ -69,12 +67,11 @@ Use the buttons at the top of the output pane to switch formats. Point at a butt
 - **print** shows an HTML page laid out for printing, paged on screen with [Paged.js](https://pagedjs.org). **Print** opens the browser's print dialog.
 - **markdown** shows the Markdown text rendered as HTML.
 - **typst** compiles the output to PDF.
-- **json** is not a rendering: it lists which rule of the ODD handled each element. Use it to find out why something looks the way it does.
 - **epub** and **docx** cannot be previewed, so they offer a download instead.
 
 Where a format has a text form, **Rendered** and **HTML** (or **PDF** and **Typst**) switch between the preview and the code. The download button next to them saves the output, and the line at the bottom of the pane shows the `opm` command which produces the same result outside the browser.
 
-The **chunk** format is based on **web**, but splits the output into an entire website of linked pages instead of a single one. How it splits is set under `[chunking]` in `opm.toml`. **Document** chunks just the open document, again after every edit. **Collection** chunks every XML file in the document's folder into one site, with an index page listing them. As this takes longer, a collection is only built on request: after editing, click **Rebuild** to bring it up to date. The download button saves the site as a zip.
+The **website** format is based on **web**, but splits the output into an entire website of linked pages instead of a single one. How it splits is set under `[chunking]` in `opm.toml`. **Document** chunks just the open document, again after every edit. **Collection** chunks every XML file in the document's folder into one site, with an index page listing them. As this takes longer, a collection is only built on request: after editing, click **Rebuild** to bring it up to date. The download button saves the site as a zip.
 
 ![The correspondence example chunked as a collection: an index page leading to every letter](/screenshots/chunk-collection.png)
 

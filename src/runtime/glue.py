@@ -20,7 +20,8 @@ def list_vocabs():
 def list_profiles():
     from opm.profile import available_profiles, profile_readme, top_level_headings
     return json.dumps([
-        {'name': p.name, 'description': p.description, 'readme': top_level_headings(profile_readme(p.path) or '')}
+        {'name': p.name, 'description': p.description, 'readme': top_level_headings(profile_readme(p.path) or ''),
+         'vocabularies': list(getattr(p, 'vocabularies', ()))}
         for p in available_profiles()
     ])
 
@@ -217,3 +218,43 @@ def packaged_odd_text(name):
         return packaged_odd(name).read_text(encoding='utf-8')
     except FileNotFoundError:
         return None
+
+
+def skeleton(kind, vocab):
+    """The skeleton for a new file of kind (odd, css, html, print, typ, xml) in a vocab project.
+
+    An ODD is the empty one `opm init` writes for vocab, inheriting from the
+    vocabulary's stock ODD; its CSS is the matching empty stylesheet. A web,
+    print or Typst template is a copy of opm's default one, a document the sample
+    `opm init` writes. Returns JSON: the file's text, and the files beside it
+    it needs, keyed by project path (none at present).
+    """
+    from opm.scaffold import _BASE_ODD, _resource_root, _scaffold_env
+    if kind in ('odd', 'css'):
+        # rendered as opm init renders them, from the vocabulary's base ODD
+        base_odd, base_css, start, ns, example_ident = _BASE_ODD[vocab]
+        text = _scaffold_env().get_template(f'odd/custom.{kind}.tpl').render(
+            base_odd=base_odd, base_css=base_css, start=start,
+            ns_attr='' if ns is None else f' ns="{ns}"', example_ident=example_ident)
+    else:
+        src = {
+            'html': 'templates/default_document.html.tpl',
+            'print': 'templates/default_print.html.tpl',
+            'typ': 'templates/default_document.typ.tpl',
+            'xml': f'scaffold/sample/{vocab}.xml',
+        }[kind]
+        text = _resource_root().joinpath(*src.split('/')).read_text(encoding='utf-8')
+    return json.dumps({'text': text, 'extra': {}})
+
+
+def project_vocabulary(root):
+    """The vocabulary opm init made root for, from .opm/init.json; '' without one.
+
+    opm 0.11 has no opm.update and writes no manifest: then '' too.
+    """
+    try:
+        from opm.update import read_manifest
+        manifest = read_manifest(Path(root))
+    except Exception:
+        return ''
+    return str(manifest.options.get('vocabulary') or '') if manifest else ''

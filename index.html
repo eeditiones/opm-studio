@@ -90,8 +90,7 @@
         <button data-mode="markdown" data-tip-title="Markdown" data-tip="Plain Markdown text, previewed as rendered HTML.">markdown</button>
         <button data-mode="docx" data-tip-title="Word document" data-tip="A .docx file for Word or LibreOffice, based on the project's Word template if it has one. Download only.">docx</button>
         <button data-mode="typst" data-tip-title="Typst → PDF" data-tip="Typst markup, compiled to PDF in the browser for the preview.">typst</button>
-        <button data-mode="json" data-tip-title="Processing log" data-tip="Not a rendering: records which ODD model and behaviour handled each element, and what text it produced.">json</button>
-        <button data-mode="chunk" data-tip-title="Chunked site" data-tip="Splits the document into a sequence of linked HTML pages, as configured under [chunking] in opm.toml. Preview the site here, or download it as a zip.">chunk</button>
+        <button data-mode="chunk" data-tip-title="Website" data-tip="Splits the document into a sequence of linked HTML pages, as configured under [chunking] in opm.toml. Preview the site here, or download it as a zip.">website</button>
       </div>
       <span class="spacer"></span>
       <span id="status"><span class="dot busy" id="dot"></span><span id="status-text">Loading Python…</span></span>
@@ -118,6 +117,7 @@
       <button class="ibtn" id="enlarge" aria-label="Enlarge output to the whole window" aria-pressed="false"></button>
     </div>
     <div id="warn" class="warn" hidden></div>
+    <div id="note" class="note" hidden>Search is left out of this preview: the browser cannot build its index. Run <code>opm chunk</code> on your computer to get a site with search.</div>
     <div id="out"><div class="bar" id="bar"></div></div>
     <div class="cmdfoot"><code id="cmd"></code><button id="copy-cmd">Copy</button></div>
   </section>
@@ -134,7 +134,7 @@
       <div class="prow"><button class="btn" id="proj-import">Import .zip file…</button><button class="btn" id="proj-folder" data-tip="Open a folder created by opm init and keep it in sync with the browser">Open project folder…</button><input type="file" id="file-zip" accept=".zip" hidden><span class="spacer"></span><button class="btn" id="start-close" hidden>Back to project</button></div>
       <h2 class="sep">Start a project</h2>
       <p class="hint">A project combines an ODD with its CSS, XML sources, templates and assets. Start from one of the examples, or create a new project from scratch.</p>
-      <div class="prow"><input type="text" id="new-name" placeholder="Project name (optional)"><label class="chk" data-tip="Copy all available templates, not just the ones associated with the project"><input type="checkbox" id="all-tpl"> copy all templates</label><label class="chk" data-tip="Also copy the OPM base templates and stylesheets"><input type="checkbox" id="base-tpl"> copy base templates</label></div>
+      <div class="prow"><input type="text" id="new-name" placeholder="Project name (optional)"></div>
       <div class="choice">
         <section class="panel">
           <h3>Start from an example</h3>
@@ -168,6 +168,29 @@
     <div class="actions">
       <button type="button" class="btn" id="dlg-cancel">Cancel</button>
       <button class="btn" id="dlg-ok" value="ok"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="new-dlg">
+  <form method="dialog">
+    <h2>New file</h2>
+    <p>ODDs, stylesheets, templates and documents start from the skeleton opm init writes for the project's vocabulary.</p>
+    <div class="field"><label for="new-kind">Kind</label>
+      <select id="new-kind">
+        <option value="xml">XML document</option>
+        <option value="odd">ODD</option>
+        <option value="css">CSS for an ODD</option>
+        <option value="html">Web template</option>
+        <option value="print">Print template</option>
+        <option value="typ">Typst template</option>
+        <option value="">Other (empty file)</option>
+      </select></div>
+    <div class="field"><label for="new-path">Path</label>
+      <input type="text" id="new-path" autocomplete="off" spellcheck="false"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="new-cancel">Cancel</button>
+      <button class="btn primary" value="ok">Create</button>
     </div>
   </form>
 </dialog>

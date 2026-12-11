@@ -2,6 +2,7 @@
 import { setMode } from '../actions.ts';
 import { EXT, PREVIEW, TEMPLATE_KIND, type Mode } from '../config.ts';
 import { base, config, exists, oddPath, projectFiles, readText, snapshot, writeFile } from '../project/fs.ts';
+import { vocabularyOf } from '../project/pipeline.ts';
 import { setToml, tomlString, unsetToml } from '@teipublisher/oddity-language-server/edit';
 import { isText, toZip } from '../project/zip.ts';
 import { chunk, convert, pageSite, ready } from '../runtime/opm.ts';
@@ -390,7 +391,7 @@ function showSite(s: Site, keep = ''): void {
 
 /** Beyond this size highlighting costs more than it helps; fall back to plain text. */
 const HIGHLIGHT_LIMIT = 500_000;
-const SOURCE_KIND: Partial<Record<Mode, EditorKind | 'json'>> = { web: 'html', print: 'html', json: 'json' };
+const SOURCE_KIND: Partial<Record<Mode, EditorKind>> = { web: 'html', print: 'html' };
 
 let viewer: EditorView | null = null, viewerKey = '';
 
@@ -437,7 +438,7 @@ function revealMode(): void {
 function updateModeUi(): void {
   for (const b of $('modes').children as HTMLCollectionOf<HTMLElement>) b.setAttribute('aria-pressed', String(!state.docs && b.dataset.mode === state.mode));
   requestAnimationFrame(revealMode);
-  $('out-mode').textContent = state.docs ? 'documentation' : state.mode;
+  $('out-mode').textContent = state.docs ? 'documentation' : state.mode === 'chunk' ? 'website' : state.mode;
   $('docs-bar').hidden = !state.docs; $('docs-odd').textContent = state.docs;
   const scope = $('scope');
   scope.hidden = !!state.docs || state.mode !== 'chunk';
@@ -459,9 +460,12 @@ function refreshTemplates(): void {
   if (!kind || !state.project) return;
   const sel = $<HTMLSelectElement>('tpl');
   sel.replaceChildren(new Option('opm default', ''));
-  const suffix = kind === 'html' ? /\.html\.(j2|tpl)$/ : /\.typ\.(j2|tpl)$/;
+  const suffix = ({ html: /\.html\.(j2|tpl)$/, typ: /\.typ\.(j2|tpl)$/ })[kind];
+  // web and print share the .html suffix: print templates carry "print" in their name
+  const print = (p: string) => /print[^/]*$/.test(p);
   // opm/ holds the base templates the others extend (opm init --base): not pages of their own
-  for (const p of projectFiles().filter(p => suffix.test(p) && !/(^|\/)opm\//.test(p))) sel.append(new Option(p, p));
+  for (const p of projectFiles().filter(p => suffix.test(p) && !/(^|\/)opm\//.test(p)
+    && (kind !== 'html' || print(p) === (state.mode === 'print')))) sel.append(new Option(p, p));
   const cur = tomlString(config(), 'transform.' + state.mode, 'template');
   if (cur && ![...sel.options].some(o => o.value === cur)) sel.append(new Option(cur + ' (missing)', cur));
   sel.value = cur;
@@ -477,16 +481,21 @@ function updateCommand(): void {
     : `$ opm transform ${state.xml || '<no XML source>'} -t ${state.mode} -o output.${EXT[state.mode]}`;
   const w = mismatch();
   $('warn').hidden = !w; $('warn').textContent = w;
+  $('note').hidden = state.docs !== '' || state.mode !== 'chunk' || !usesPagefind();
+}
+
+/** Whether the project switches the pagefind profile on, whose search index only `opm chunk` can build. */
+function usesPagefind(): boolean {
+  const profiles = config().project?.profiles ?? [];
+  // booleans are not in config(): [context.features.pagefind] enabled = false is read from the text
+  const off = /^\s*\[context\.features\.pagefind\][^[]*^\s*enabled\s*=\s*false/m.test(readText('opm.toml'));
+  return (Array.isArray(profiles) ? profiles : [profiles]).includes('pagefind') && !off;
 }
 
 /** Warn when the bundled ODD in use does not match the document's vocabulary. */
 function mismatch(): string {
   const src = state.xml ? readText(state.xml) : '', odd = base(oddPath());
-  const root = src.match(/<(?!\?|!)([\w:.-]+)/)?.[1] ?? '';
-  const head = src.slice(0, 2000);
-  const kind = /^(TEI|tei:TEI)$/.test(root) ? 'tei'
-    : /docbook\.org\/ns\/docbook|docbook\.org\/schema|<!DOCTYPE[^>]*docbook/i.test(head) ? 'docbook'
-    : /^(article|book|chapter|section)$/.test(root) && /dtd-version|<!DOCTYPE[^>]*(jats|journalpublishing|archiving)/i.test(head) ? 'jats' : '';
+  const kind = vocabularyOf(src);
   const expect = ({ 'teipublisher.odd': 'tei', 'jats.odd': 'jats', 'docbook.odd': 'docbook' } as Record<string, string>)[odd];
   return kind && expect && kind !== expect ? `⚠ ${odd} is meant for ${expect.toUpperCase()}, but the source looks like ${kind.toUpperCase()}.` : '';
 }

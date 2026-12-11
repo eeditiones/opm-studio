@@ -73,7 +73,7 @@ for (const ex of ['jats', 'shakespeare', 'docbook']) {
 }
 
 // ODD documentation through glue.py, as the ODD editor's Document button calls it
-for (const [ex, odd] of [['jats', 'odd/jats.odd'], ['shakespeare', null]]) {
+for (const [ex, odd] of [['jats', 'odd/custom.odd'], ['shakespeare', null]]) {
   const dir = '/proj-' + ex;
   const target = odd ?? py.runPython(`next(str(p.relative_to('${dir}')) for p in __import__('pathlib').Path('${dir}').rglob('*.odd'))`);
   const t = performance.now();

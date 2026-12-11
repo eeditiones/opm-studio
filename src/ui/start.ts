@@ -39,7 +39,7 @@ export async function openSaved(name: string): Promise<void> {
 }
 
 async function createProject(kind: 'example' | 'vocab', what: string): Promise<void> {
-  const all = $<HTMLInputElement>('all-tpl').checked, base = $<HTMLInputElement>('base-tpl').checked, cards = document.querySelectorAll<HTMLButtonElement>('.card');
+  const cards = document.querySelectorAll<HTMLButtonElement>('.card');
   const create = $<HTMLButtonElement>('new-create');
   cards.forEach(c => c.disabled = true); create.disabled = true;
   setStatus('Creating project…', 'busy');
@@ -47,7 +47,7 @@ async function createProject(kind: 'example' | 'vocab', what: string): Promise<v
     const name = await uniqueName($<HTMLInputElement>('new-name').value || (kind === 'example' ? what : what + '-project'));
     await persistNow(); state.project = null; // the old project is saved; scaffold into a fresh folder
     state.dir = '/projects/' + name;
-    const sample = kind === 'example' ? copyExample(state.dir, what, all, base) : initProject(state.dir, what, all, base, chosenProfiles());
+    const sample = kind === 'example' ? copyExample(state.dir, what, false, false) : initProject(state.dir, what, false, false, chosenProfiles());
     await openProject(name, snapshot(), { xml: sample });
     track(kind === 'example' ? `project-new/example/${what}` : `project-new/${what}`, kind === 'example' ? `New project from example ${what}` : `New ${what} project`);
     $<HTMLInputElement>('new-name').value = '';
@@ -139,6 +139,7 @@ function profileCard(p: Profile): HTMLElement {
   label.append(el('input', { type: 'checkbox', value: p.name }), el('b', { textContent: p.name }), el('small', { textContent: p.description }));
   const readme = el('button', { type: 'button', className: 'readme-link', textContent: 'Readme →', ariaLabel: `Readme of ${p.name}`, onclick: () => void showReadme(p) });
   const c = el('div', { className: 'pcard' });
+  c.dataset.vocabularies = p.vocabularies.join(' ');
   c.append(label, readme);
   return c;
 }
@@ -148,6 +149,14 @@ function pickVocab(v: string): void {
   vocab = v;
   document.querySelectorAll<HTMLButtonElement>('#new-cards .card').forEach(c => c.setAttribute('aria-checked', String(c.value === v)));
   $<HTMLButtonElement>('new-create').disabled = false;
+  // only the profiles made for this vocabulary; a hidden one is switched off
+  let shown = 0;
+  document.querySelectorAll<HTMLElement>('#profiles .pcard').forEach(c => {
+    const fits = !c.dataset.vocabularies || c.dataset.vocabularies.split(' ').includes(v);
+    c.hidden = !fits; shown += Number(fits);
+    if (!fits) c.querySelector('input')!.checked = false;
+  });
+  $('profiles-sec').hidden = !shown;
 }
 
 /** Fill the example and vocabulary cards; needs the Python runtime. */
@@ -159,9 +168,7 @@ export function renderCards(): void {
     c.value = v; c.setAttribute('role', 'radio');
     return c;
   }));
-  const profiles = listProfiles();
-  $('profiles').replaceChildren(...profiles.map(profileCard));
-  $('profiles-sec').hidden = !profiles.length;
+  $('profiles').replaceChildren(...listProfiles().map(profileCard));
   const first = listVocabularies()[0]?.[0];
   if (first) pickVocab(vocab || first);
 }

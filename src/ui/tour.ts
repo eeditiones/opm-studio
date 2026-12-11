@@ -33,6 +33,9 @@ function projectSteps(): Step[] {
   const odd = pipelineFiles().odd, hasOdd = !!odd && exists(odd);
   return [
     { element: '#explorer', popover: { title: 'Project files', description: 'The pipeline at the top lists the files currently used in the transformation: the XML source, the ODD and the template. Click a file to open it.', side: 'right' } },
+    ...(visible('#tree .row[data-path="opm.toml"]') ? [
+      { element: '#tree .row[data-path="opm.toml"]', popover: { title: 'opm.toml', description: 'The central project configuration: all relevant settings can be changed here.', side: 'right' as Side } },
+    ] : []),
     ...(visible('#dropzone') ? [
       { element: '#dropzone', popover: { title: 'Add your files', description: 'Drop files here, or click to pick them. Each file is automatically placed in the correct folder: XML documents go into data/, ODDs to odd/, everything else to templates/.', side: 'right' as Side } },
     ] : []),
@@ -45,7 +48,8 @@ function projectSteps(): Step[] {
         onNextClick: (_e: unknown, _s: unknown, { driver }: { driver: Driver }) => { openFile(odd); nextAfterRender(driver); } } },
       { element: '#p-src', popover: { title: 'Edit the ODD', description: 'An ODD is written in TEI/XML, but because one can easily loose overview, there\'s a visual ODD editor. Use it to create your transformation rules. Changes take effect immediately.', side: 'right' as Side } },
     ] : []),
-    { element: '#modes', popover: { title: 'Choose the output', description: 'Pick the target media: a web page, HTML for print, EPUB, Typst for PDF, and more. Media type chunk is special as it can create a complete static website from all documents in the collection. Hover over a media type to see what it does.', side: 'bottom' } },
+    { element: '#modes', popover: { title: 'Choose the output', description: 'Pick the target media: a web page, HTML for print, EPUB, Typst for PDF, and more. Hover over a media type to see what it does.', side: 'bottom' } },
+    { element: '#modes [data-mode="chunk"]', popover: { title: 'Build a website', description: 'Website is special: instead of a single page it generates a complete static website based on the configuration given in opm.toml. It can cover just the open document or all documents in the collection.', side: 'bottom' } },
     { element: '#out', popover: { title: 'Preview', description: 'Preview of the transformed content corresponding to the current XML source. Download it from the bar above, or enlarge the preview to the whole window.', side: 'left' } },
     AGAIN,
   ];

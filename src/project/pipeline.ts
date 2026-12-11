@@ -24,3 +24,11 @@ export function roleOf(p: string, f = pipelineFiles()): string {
   return p === f.source ? 'Source document' : p === f.odd ? 'ODD' : p === f.css ? 'ODD stylesheet'
     : p === f.template ? 'Template · ' + state.mode : p === 'opm.toml' ? 'Project config' : '';
 }
+
+/** The vocabulary an XML document is written in: tei, docbook, jats, or '' when unclear. */
+export function vocabularyOf(src: string): string {
+  const root = src.match(/<(?!\?|!)([\w:.-]+)/)?.[1] ?? '', head = src.slice(0, 2000);
+  return /^(TEI|tei:TEI)$/.test(root) ? 'tei'
+    : /docbook\.org\/ns\/docbook|docbook\.org\/schema|<!DOCTYPE[^>]*docbook/i.test(head) ? 'docbook'
+    : /^(article|book|chapter|section)$/.test(root) && /dtd-version|<!DOCTYPE[^>]*(jats|journalpublishing|archiving)/i.test(head) ? 'jats' : '';
+}

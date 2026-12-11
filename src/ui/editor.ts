@@ -28,6 +28,7 @@ function editorKind(p: string): EditorKind {
   if (e === 'tpl') return 'jinks';
   if (/\.html\.j2$|\.html?$/.test(n)) return 'html';
   if (e === 'j2') return 'jinja';
+  if (e === 'tex') return 'stex';
   if (['xml', 'odd', 'tei', 'xsd', 'rng', 'xsl', 'xslt', 'svg', 'xhtml'].includes(e)) return 'xml';
   return '';
 }
