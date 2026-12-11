@@ -154,7 +154,10 @@ export const surroundWithElement: Command = view => {
   return true;
 };
 
-interface Entry { label: string; key?: string; run: (view: EditorView) => unknown }
+export interface Entry { label: string; key?: string; run: (view: EditorView) => unknown }
+
+/** More entries for the context menu, below the editing commands, from the editor showing the text. */
+export const menuEntries = Facet.define<Entry[], Entry[]>({ combine: v => v.flat() });
 
 export const XML_COMMANDS = {
   surround: { label: 'Surround with element…', key: 'Mod-e', run: surroundWithElement },
@@ -180,7 +183,8 @@ const clipboard: Entry[] = [
 let menu: HTMLElement | null = null;
 const closeMenu = () => { menu?.remove(); menu = null; };
 
-function openMenu(view: EditorView, x: number, y: number): void {
+/** A menu of entries in groups, at x, y (viewport coordinates). */
+function openMenu(view: EditorView, x: number, y: number, groups: Entry[][]): void {
   closeMenu();
   const item = ({ label, key, run }: Entry) => {
     const b = el('button', { onclick: () => { closeMenu(); view.focus(); void run(view); } });
@@ -190,7 +194,7 @@ function openMenu(view: EditorView, x: number, y: number): void {
   };
   menu = el('div', { className: 'menu context-menu' });
   menu.setAttribute('role', 'menu');
-  menu.append(...Object.values(XML_COMMANDS).map(item), el('hr'), ...clipboard.map(item));
+  groups.filter(g => g.length).forEach((g, i) => menu!.append(...(i ? [el('hr')] : []), ...g.map(item)));
   menu.addEventListener('keydown', e => {
     const items = [...menu!.querySelectorAll('button')], i = items.indexOf(document.activeElement as HTMLButtonElement);
     if (e.key === 'Escape') { e.preventDefault(); closeMenu(); view.focus(); }
@@ -202,6 +206,12 @@ function openMenu(view: EditorView, x: number, y: number): void {
   menu.style.left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8)) + 'px';
   menu.style.top = Math.max(8, y + menu.offsetHeight > innerHeight - 8 ? y - menu.offsetHeight : y) + 'px';
   menu.querySelector('button')!.focus();
+}
+
+/** Offer a choice of entries in a menu at the cursor. */
+export function showMenu(view: EditorView, entries: Entry[]): void {
+  const at = view.coordsAtPos(view.state.selection.main.head);
+  openMenu(view, at?.left ?? innerWidth / 2, at?.bottom ?? innerHeight / 2, [entries]);
 }
 
 document.addEventListener('pointerdown', e => { if (menu && !menu.contains(e.target as Node)) closeMenu(); }, true);
@@ -217,7 +227,7 @@ const contextMenu = EditorView.domEventHandlers({
     if (pos !== null && !view.state.selection.ranges.some(r => r.from <= pos && pos <= r.to)) {
       view.dispatch({ selection: { anchor: pos } });
     }
-    openMenu(view, e.clientX, e.clientY);
+    openMenu(view, e.clientX, e.clientY, [Object.values(XML_COMMANDS), clipboard, view.state.facet(menuEntries)]);
     return true;
   },
 });

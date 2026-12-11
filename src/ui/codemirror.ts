@@ -110,7 +110,8 @@ export function setLayout(l: Layout): void {
   editors.forEach(v => v.dispatch({ effects: layoutConf.reconfigure(layoutExt(l)) }));
 }
 
-export function createEditor(parent: HTMLElement, onChange: () => void, onValidity: (v: Validity) => void = () => {}): Editor {
+/** `xmlExtras` gives more extensions for each XML text shown, e.g. context menu entries. */
+export function createEditor(parent: HTMLElement, onChange: () => void, onValidity: (v: Validity) => void = () => {}, xmlExtras: () => Extension = () => []): Editor {
   const lang = new Compartment(), schemaExt = new Compartment();
   /** A state of its own for each text shown, so undo never reaches back into the one before. */
   const stateFor = (text: string, kind: EditorKind) => EditorState.create({
@@ -118,7 +119,7 @@ export function createEditor(parent: HTMLElement, onChange: () => void, onValidi
     extensions: [
       basicSetup, keymap.of([indentWithTab]), theme, syntaxHighlighting(highlightStyle),
       lang.of(kind ? LANGS[kind]() : []), schemaExt.of([]), layoutConf.of(layoutExt(layout)),
-      kind === 'xml' || kind === 'odd' ? xmlCommands() : [],
+      kind === 'xml' || kind === 'odd' ? [xmlCommands(), xmlExtras()] : [],
       EditorView.updateListener.of(u => { if (u.docChanged) onChange(); }),
     ],
   });

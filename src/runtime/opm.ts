@@ -21,6 +21,17 @@ export const initProject = fn<[dir: string, vocabulary: string, templates: boole
 /** Copy a bundled example; returns its sample document, relative to dir. */
 export const copyExample = fn<[dir: string, example: string, templates: boolean, base: boolean], string>('copy_example');
 
+/** Which ODD model handled each element of a document; see odd_trace in glue.py. */
+export interface OddTrace {
+  /** The ODD that rendered the document: a project path, an absolute one outside the project, or null for opm's default. */
+  odd: string | null;
+  /** [line, column, element, model key, behaviour, suppressed], both positions 1-based. */
+  records: [number, number, string, string | null, string | null, boolean][];
+  models: Record<string, { element: string; behaviour?: string; predicate?: string; desc?: string; source?: string }>;
+}
+export const oddTrace = (root: string, xml: string, mode: Mode): OddTrace =>
+  JSON.parse(fn<[string, string, Mode], string>('odd_trace')(root, xml, mode));
+
 /** Transform root/xml in the given mode: text for text formats, bytes for epub and docx. */
 export function convert(root: string, xml: string, mode: Mode): string | Uint8Array {
   const result = fn<[string, string, Mode], string | { toJs(): Uint8Array }>('convert')(root, xml, mode);

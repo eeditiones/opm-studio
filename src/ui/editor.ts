@@ -1,7 +1,7 @@
 // ── source editor: tabs, breadcrumbs, CodeMirror or a binary preview ──────
 import { closeTab, documentOdd, openFile, showFile } from '../actions.ts';
 import { IMAGES } from '../config.ts';
-import { base, dirOf, exists, extOf, isOdd, normPath, readBytes, readText, writeFile } from '../project/fs.ts';
+import { base, dirOf, exists, extOf, isOdd, isSource, normPath, readBytes, readText, writeFile } from '../project/fs.ts';
 import { roleOf } from '../project/pipeline.ts';
 import { isText } from '../project/zip.ts';
 import { emit, on, state } from '../state.ts';
@@ -13,6 +13,7 @@ import { formatOdd } from '../odd/oddFormat.ts';
 import { packagedOdd } from '../runtime/opm.ts';
 import type { OddEditor, OddHost } from './odd/odd-editor.ts';
 import './odd/odd-editor.ts';
+import { oddRuleMenu } from './oddRule.ts';
 
 let editor: ReturnType<typeof createEditor>;
 let oddEditor: OddEditor;
@@ -99,6 +100,14 @@ function setOddView(v: typeof state.oddView): void {
   render();
 }
 
+/** Open an ODD in the visual editor at the elementSpec `ident` and its nth model; false if it has no such spec. */
+export function revealOddRule(p: string, ident: string, n?: number): boolean {
+  oddEditor.flush();
+  state.oddView = 'visual';
+  if (p !== state.file) showFile(p); else render();
+  return oddEditor.reveal(ident, n);
+}
+
 /** The last tab was closed: drop its text, so nothing stale stays in the editor. */
 function showNothing(): void {
   editor.setValue('', '');
@@ -180,7 +189,7 @@ export function initEditor(): void {
     renderKind();
     // opm.toml and ODDs decide the pipeline; other files only change the output
     emit(state.file === 'opm.toml' || extOf(state.file) === 'odd' ? 'config' : 'edit', 'edit');
-  }, renderValidity);
+  }, renderValidity, () => (isSource(state.file) ? oddRuleMenu : []));
   $('validity').onclick = () => { if ($('validity').dataset.state === 'invalid') editor.nextProblem(); };
   $('odd-doc').onclick = () => { if (state.file) { oddEditor.flush(); documentOdd(state.file); } };
   $('fmt').onclick = () => { if (state.file) editor.replace(formatOdd(editor.getValue())); };

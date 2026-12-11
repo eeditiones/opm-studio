@@ -80,6 +80,50 @@ def convert(root, xml, mode):
     return Project.load(root / 'opm.toml').transform(root / xml, mode=mode)
 
 
+def odd_trace(root, xml, mode):
+    """Which ODD model handled each element of root/xml in output mode, from opm's JSON output.
+
+    Returns JSON: {"odd": the ODD that rendered the document, relative to root
+    when it is a project file, absolute otherwise, null for opm's packaged default;
+    "records": [[line, col, element, model, behaviour, suppressed], ...] for the
+    elements whose start tag opm could place in the file;
+    "models": {"tei-p3": {"element": "p", "source": "teipublisher.odd", ...}, ...}}
+    "source" names the ODD a model is inherited from; without it the model is the rendering ODD's own.
+    """
+    root = _use_project(root)
+    project = Project.load(root / 'opm.toml')
+    channel = 'web' if mode == 'chunk' else mode
+    if hasattr(project, 'odd_for_document'):
+        odd = project.odd_for_document(root / xml, channel)
+    else:
+        from opm.output_modes import output_mode
+        odd = project.config.odd_for_type(output_mode(channel).name)
+    if odd is not None:
+        odd = Path(odd) if Path(odd).is_absolute() else root / odd
+    output = project.transform(root / xml, mode='json' if channel == 'web' else f'json-{channel}', odd=odd)
+    if isinstance(output, bytes):
+        output = output.decode('utf-8', errors='replace')
+    data = json.loads(output)
+    records = []
+
+    def walk(nodes):
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            if node.get('line'):
+                records.append([node['line'], node.get('col') or 1, node.get('element'), node.get('model'),
+                                node.get('behaviour'), bool(node.get('suppressed'))])
+            walk(node.get('children') or [])
+
+    walk(data.get('document') or [])
+    if odd is not None:
+        try:
+            odd = str(odd.resolve().relative_to(root.resolve()))
+        except ValueError:
+            odd = str(odd)
+    return json.dumps({'odd': odd, 'records': records, 'models': data.get('models') or {}})
+
+
 def _load_project(root):
     """Project.load, minus profile hooks this runtime cannot run.
 

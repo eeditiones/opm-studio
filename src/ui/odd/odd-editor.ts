@@ -1,11 +1,11 @@
 import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
-import type { OddModel, ElementSpec } from "../../odd/oddTypes.ts";
+import type { OddModel, ElementSpec, ModelNode } from "../../odd/oddTypes.ts";
 import { parseOdd } from "../../odd/oddModel.ts";
 import { addSpec, deleteSpec, inheritable, pasteSpec, updateSpec, type EditResult } from "../../odd/edit.ts";
 import { normalizeXPathFields } from "../../odd/xpathUtils.ts";
 import { hasElementSpecClip, onClipChange, pasteElementSpec } from "./clipboard.ts";
-import { ModelOpenState } from "./model-open-state.ts";
+import { ModelOpenState, modelPathKey } from "./model-open-state.ts";
 import { validateElementSpecXml } from "../../odd/templateValidation.ts";
 import { ADD, PASTE } from "./icons.ts";
 import "./elementspec-panel.ts";
@@ -99,6 +99,43 @@ export class OddEditor extends LitElement {
     if (this.selected < 0 || this.selected >= specs.length) this.selected = specs.length ? 0 : -1;
     this.requestUpdate();
     if (selectIdent) this.scrollSelectedIntoView();
+  }
+
+  /**
+   * Select the elementSpec `ident` and open its `n`th model (1-based, in document
+   * order, not counting modelGrp and modelSequence), as opm's `tei-p3` keys number them.
+   * Returns false when the ODD has no such spec.
+   */
+  reveal(ident: string, n?: number): boolean {
+    this.flush();
+    const index = this.model?.elementSpecs.findIndex((s) => s.ident === ident) ?? -1;
+    if (index < 0) return false;
+    this.filter = "";
+    this.selected = index;
+    const path = n ? nthModelPath(this.model!.elementSpecs[index].models, n) : undefined;
+    // a nested model shows only inside its open groups
+    path?.forEach((_, i) => this.modelOpenState.setOpen(index, path.slice(0, i + 1), true));
+    this.requestUpdate();
+    this.scrollSelectedIntoView();
+    if (path) void this.showModel(path);
+    return true;
+  }
+
+  /** Bring the model card at `path` into view, opening the cards around it, and flash it. */
+  private async showModel(path: number[]): Promise<void> {
+    await this.updateComplete;
+    // cards read the open state when they render; a nested card exists only once its group has
+    for (let depth = 0; depth <= path.length; depth++) {
+      const cards = [this.querySelector<LitElement>("elementspec-panel"), ...this.querySelectorAll<LitElement>("model-card")];
+      cards.forEach((c) => c?.requestUpdate());
+      await Promise.all(cards.map((c) => c?.updateComplete));
+    }
+    const card = this.querySelector<HTMLElement>(`.model[data-model-path="${modelPathKey(path)}"]`);
+    if (!card) return;
+    card.scrollIntoView({ block: "start", behavior: "smooth" });
+    card.classList.remove("flash");
+    void card.offsetWidth;
+    card.classList.add("flash");
   }
 
   /** Write a pending field edit now instead of waiting for the debounce. */
@@ -260,6 +297,24 @@ export class OddEditor extends LitElement {
         ${spec.mode ? html`<span class="mode-badge ${spec.mode}">${spec.mode}</span>` : nothing}
       </button>`);
   }
+}
+
+/** Path of the nth <model> in document order, inside modelGrp and modelSequence too. */
+function nthModelPath(models: ModelNode[], n: number): number[] | undefined {
+  let left = n;
+  const walk = (list: ModelNode[], prefix: number[]): number[] | undefined => {
+    for (let i = 0; i < list.length; i++) {
+      const path = [...prefix, i];
+      if (list[i].type === "model") {
+        if (--left === 0) return path;
+      } else {
+        const hit = walk(list[i].models, path);
+        if (hit) return hit;
+      }
+    }
+    return undefined;
+  };
+  return walk(models, []);
 }
 
 /** The browser parser's complaint about malformed XML, if any. */
