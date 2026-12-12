@@ -93,13 +93,7 @@ def odd_trace(root, xml, mode):
     root = _use_project(root)
     project = Project.load(root / 'opm.toml')
     channel = 'web' if mode == 'chunk' else mode
-    if hasattr(project, 'odd_for_document'):
-        odd = project.odd_for_document(root / xml, channel)
-    else:
-        from opm.output_modes import output_mode
-        odd = project.config.odd_for_type(output_mode(channel).name)
-    if odd is not None:
-        odd = Path(odd) if Path(odd).is_absolute() else root / odd
+    odd = _odd_for(project, root, xml, channel)
     output = project.transform(root / xml, mode='json' if channel == 'web' else f'json-{channel}', odd=odd)
     if isinstance(output, bytes):
         output = output.decode('utf-8', errors='replace')
@@ -116,12 +110,36 @@ def odd_trace(root, xml, mode):
             walk(node.get('children') or [])
 
     walk(data.get('document') or [])
-    if odd is not None:
-        try:
-            odd = str(odd.resolve().relative_to(root.resolve()))
-        except ValueError:
-            odd = str(odd)
-    return json.dumps({'odd': odd, 'records': records, 'models': data.get('models') or {}})
+    return json.dumps({'odd': _project_path(root, odd), 'records': records, 'models': data.get('models') or {}})
+
+
+def rendering_odd(root, xml, mode):
+    """The ODD that renders root/xml in output mode, as odd_trace gives it; '' for opm's packaged default."""
+    root = _use_project(root)
+    project = Project.load(root / 'opm.toml')
+    return _project_path(root, _odd_for(project, root, xml, 'web' if mode == 'chunk' else mode)) or ''
+
+
+def _odd_for(project, root, xml, channel):
+    """The first of opm.toml's odd_rules that matches root/xml, else the configured ODD; None for the packaged default."""
+    if hasattr(project, 'odd_for_document'):
+        odd = project.odd_for_document(root / xml, channel)
+    else:  # an opm without odd_rules
+        from opm.output_modes import output_mode
+        odd = project.config.odd_for_type(output_mode(channel).name)
+    if odd is None:
+        return None
+    return Path(odd) if Path(odd).is_absolute() else root / odd
+
+
+def _project_path(root, path):
+    """path relative to root when it is inside it, else absolute; None stays None."""
+    if path is None:
+        return None
+    try:
+        return str(Path(path).resolve().relative_to(root.resolve()))
+    except ValueError:
+        return str(path)
 
 
 def _load_project(root):

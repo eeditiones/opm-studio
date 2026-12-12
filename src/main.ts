@@ -9,6 +9,7 @@ import { initEditor } from './ui/editor.ts';
 import { initExplorer } from './ui/explorer.ts';
 import { initLayout } from './ui/layout.ts';
 import { initOutput } from './ui/output.ts';
+import { initPick } from './ui/pick.ts';
 import { initPrefs } from './ui/prefs.ts';
 import { loadMarked } from './ui/previews/markdown.ts';
 import { prefetchPaged } from './ui/previews/print.ts';
@@ -27,6 +28,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 initLayout();
 initEditor();
 initExplorer();
+initPick();
 initOutput();
 initTips();
 initUploads();

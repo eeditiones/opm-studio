@@ -133,10 +133,14 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 #docs-bar[hidden], #coll-bar[hidden] { display: none; }
 #coll-bar .stale { color: var(--warn); }
 #docs-bar code, #coll-bar code { font: 12px var(--mono); color: var(--fg); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.docs-progress { margin: auto; width: min(360px, 90%); display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
+.docs-progress { margin: auto; width: min(360px, 90%); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 18px 20px; font-size: 13px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 29, 26, .1); }
 .docs-progress strong { color: var(--fg); font-weight: 600; }
 .docs-progress progress { width: 100%; accent-color: var(--accent); }
 .docs-progress .hint { margin: 0; font-size: 12px; }
+.busy-cover { position: absolute; left: 0; right: 0; z-index: 5; display: flex; cursor: progress; background: color-mix(in srgb, var(--panel) 78%, transparent); opacity: 0; animation: busy-in .2s ease-out .25s forwards; }
+.spinner { width: 22px; height: 22px; border: 2.5px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes busy-in { to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* enlarged source or output: the pane over the whole window */
 #p-src.enlarged, #p-out.enlarged { position: fixed; inset: 0; z-index: 300; border-left: 0; }
@@ -145,6 +149,7 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 #p-out.enlarged #out .paper { max-width: none; border-radius: 0; box-shadow: none; }
 #p-src.enlarged { border-right: 0; }
 #enlarge[aria-pressed=true], #enlarge-src[aria-pressed=true] { color: var(--accent); }
+#pick[aria-pressed=true] { color: var(--accent-fg); background: var(--accent); }
 
 /* collapsed rails: files and output */
 #explorer.collapsed, #p-out.collapsed { cursor: pointer; background: var(--panel-2); }

@@ -32,6 +32,9 @@ export interface OddTrace {
 export const oddTrace = (root: string, xml: string, mode: Mode): OddTrace =>
   JSON.parse(fn<[string, string, Mode], string>('odd_trace')(root, xml, mode));
 
+/** The ODD that renders root/xml in mode, as OddTrace.odd gives it; '' for opm's packaged default. */
+export const renderingOdd = fn<[root: string, xml: string, mode: Mode], string>('rendering_odd');
+
 /** Transform root/xml in the given mode: text for text formats, bytes for epub and docx. */
 export function convert(root: string, xml: string, mode: Mode): string | Uint8Array {
   const result = fn<[string, string, Mode], string | { toJs(): Uint8Array }>('convert')(root, xml, mode);

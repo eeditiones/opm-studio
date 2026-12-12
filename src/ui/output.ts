@@ -20,6 +20,7 @@ import { compilePdf, typstLoaded } from './previews/pdf.ts';
 import { withPagedJs, type PagedMessage } from './previews/print.ts';
 import { framePage, publishSite, servedByWorker } from './previews/site.ts';
 import { setStatus } from './status.ts';
+import { updatePick } from './pick.ts';
 
 /** A folder of pages (chunked output, ODD documentation), served from `base` by the service worker. */
 interface Site { files: string[]; landing: string; base: string; read: (p: string) => Uint8Array; zip: string }
@@ -54,7 +55,10 @@ async function run(): Promise<void> {
   if (running) { again = true; return; }
   running = true; again = false;
   setStatus('Transforming…', 'busy');
-  await new Promise(r => setTimeout(r, 30)); // let the UI paint
+  const cover = busyCover(state.mode === 'chunk' ? 'Chunking the document…' : 'Transforming…',
+    state.mode === 'chunk' ? 'Every page of the site is built, with its navigation. Large documents take a while.' : 'The preview is rebuilt after each pause in typing.');
+  // let the cover paint: the transform holds the page until it is done
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
   const t = performance.now();
   try {
     last = { mode: state.mode, name: base(state.xml), result: state.mode === 'chunk' ? await chunkSite() : convert(state.dir, state.xml, state.mode) };
@@ -65,8 +69,22 @@ async function run(): Promise<void> {
     showError(String(err), 'The transformation failed');
     setStatus('Error', 'err');
   }
+  cover.remove();
   running = false;
   if (again) void run();
+}
+
+/**
+ * Lay a dimmed cover over the preview while a transform keeps the page busy: the preview
+ * cannot be scrolled or clicked meanwhile. It fades in after a moment, so quick runs do not flicker;
+ * the fade and the spinner run without the page, so they show even while it is held.
+ */
+function busyCover(title: string, hint: string): HTMLElement {
+  const out = $('out'), cover = el('div', { className: 'busy-cover' });
+  cover.append(loadingBox(title, hint));
+  Object.assign(cover.style, { top: out.offsetTop + 'px', height: out.offsetHeight + 'px' });
+  out.parentElement!.append(cover);
+  return cover;
 }
 
 /** Chunk the source outside the project folder, so its pages are not saved or synced as project files. */
@@ -82,7 +100,7 @@ function progressBox(title: string, hint: string): (text: string, done: number, 
   // no indeterminate bar: an animated <progress> makes the page lag; show it only once there is a count
   const label = el('div', { textContent: 'Starting…' }), bar = el('progress', { hidden: true });
   const box = el('div', { className: 'docs-progress' });
-  box.append(el('strong', { textContent: title }), label, bar, el('p', { className: 'hint', textContent: hint }));
+  box.append(el('span', { className: 'spinner' }), el('strong', { textContent: title }), label, bar, el('p', { className: 'hint', textContent: hint }));
   $('out').append(box);
   return (text, done, total) => {
     label.textContent = text;
@@ -273,7 +291,7 @@ function showOnPaper(frame: HTMLIFrameElement, kind: 'page' | 'paged' = 'page'):
  *  already occupies the main thread, and an indeterminate <progress> fights it. */
 function loadingBox(title: string, hint = ''): HTMLElement {
   const box = el('div', { className: 'docs-progress' });
-  box.append(el('strong', { textContent: title }));
+  box.append(el('span', { className: 'spinner' }), el('strong', { textContent: title }));
   if (hint) box.append(el('p', { className: 'hint', textContent: hint }));
   return box;
 }
@@ -451,6 +469,7 @@ function updateModeUi(): void {
   if (!preview) state.view = 'code';
   else if (state.view === 'code' && !view.dataset.touched) state.view = 'rendered';
   for (const b of view.children as HTMLCollectionOf<HTMLElement>) b.setAttribute('aria-pressed', String(b.dataset.v === state.view));
+  updatePick();
 }
 
 // the template menu lists the project's own templates; its choice is written to opm.toml

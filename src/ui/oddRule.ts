@@ -159,17 +159,25 @@ async function openRule(trace: OddTrace, rule: Rule): Promise<void> {
     await notify('Defined in an ODD of opm', `<${element}> is handled by ${key} of ${source}, which comes with opm. This project has no ODD of its own to customize it in.`);
     return;
   }
+  await customize(own, element, source, n);
+}
+
+/**
+ * Open model n of `element`, which opm's own ODD `source` defines, in the project
+ * ODD `own`: copy its elementSpec there first, with mode="change", if it has none.
+ */
+export async function customize(own: string, element: string, source: string, n?: number): Promise<void> {
   const text = readText(own);
   if (!parseOdd(text).elementSpecs.some(s => s.ident === element)) {
     const parent = packagedOdd(source);
     if (!parent) {
-      await notify('ODD not found', `<${element}> is handled by ${key} of ${source}, which was not found.`);
+      await notify('ODD not found', `<${element}> is handled by a model of ${source}, which was not found.`);
       return;
     }
     const go = await ask({
       title: 'Customize the rule?',
       name: `<${element}>`,
-      text: ` is handled by ${n ? `model #${n}` : key} of ${source}, which comes with opm and cannot be edited. Copy its elementSpec into ${base(own)} to change it there?`,
+      text: ` is handled by ${n ? `model #${n}` : 'a model'} of ${source}, which comes with opm and cannot be edited. Copy its elementSpec into ${base(own)} to change it there?`,
       ok: 'Customize',
     });
     if (!go) return;
@@ -181,6 +189,6 @@ async function openRule(trace: OddTrace, rule: Rule): Promise<void> {
   reveal(own, element, n);
 }
 
-function reveal(odd: string, ident: string, n?: number): void {
+export function reveal(odd: string, ident: string, n?: number): void {
   if (!revealOddRule(odd, ident, n)) void notify('No elementSpec', `${base(odd)} has no <elementSpec ident="${ident}">.`);
 }
