@@ -1,7 +1,7 @@
 /* Palette and layout follow the Claude Design "Studio Workspace" proposal. */
 :root {
-  --bg: #fbfaf6; --panel: #fff; --panel-2: #f7f5ef; --fg: #1f1d1a; --muted: #6b665c; --faint: #9a9385;
-  --line: #e4dfd3; --line-2: #efebe2; --btn-line: #ddd7ca; --hover: #ede9df; --stage: #efece4;
+  --bg: #f2f3f1; --panel: #fff; --panel-2: #f8f8f7; --fg: #1d1f1e; --muted: #62675f; --faint: #959a93;
+  --line: #e2e4e0; --line-2: #eeefec; --btn-line: #d5d8d3; --hover: #eceeea; --stage: #e8eae7;
   --accent: #1e5e5a; --accent-fg: #fff; --accent-soft: #e3eeea;
   --warn: #9a5b00; --warn-bg: #fbf1d9; --warn-line: #ead9a8; --warn-fg: #5c4712;
   --ok: #3f8f6b; --err: #b3261e; --amber: #d9a93b;
@@ -193,7 +193,7 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .row .act button { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 5px; height: 22px; font-size: 12px; }
 .row .act button:hover { color: var(--err); }
 .row .act button.use:hover { color: var(--accent); }
-#dropzone { flex: none; margin: 10px; padding: 10px 12px; border: 1px dashed #c9c1b0; border-radius: 8px; background: transparent; display: flex; flex-direction: column; gap: 3px; text-align: left; cursor: pointer; font: inherit; color: var(--fg); }
+#dropzone { flex: none; margin: 10px; padding: 10px 12px; border: 1px dashed var(--btn-line); border-radius: 8px; background: transparent; display: flex; flex-direction: column; gap: 3px; text-align: left; cursor: pointer; font: inherit; color: var(--fg); }
 #dropzone:hover { border-color: var(--accent); }
 #dropzone b { font-weight: 500; font-size: 12.5px; }
 #dropzone small { font-size: 11.5px; line-height: 1.4; color: var(--muted); }
@@ -293,7 +293,10 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .card[aria-checked=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
 #profiles-sec[hidden] { display: none; }
 .choice { margin-top: 1.25rem; }
-.panel { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.panel { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 1px 2px rgba(29, 31, 30, .04), 0 4px 14px rgba(29, 31, 30, .04); }
+.panel .card, .panel .pcard { background: var(--panel-2); }
+.panel .card:hover, .panel .pcard:hover { background: var(--panel); }
+.panel .card[aria-checked=true], .panel .pcard:has(input:checked) { background: var(--accent-soft); }
 .start-inner .panel h3 { margin: 0 0 .25rem; font-size: 15px; color: var(--fg); text-transform: none; letter-spacing: 0; }
 .panel > .hint { margin: 0 0 .75rem; }
 .panel h4 { margin: 1rem 0 .5rem; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
