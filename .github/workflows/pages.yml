@@ -48,6 +48,10 @@ jobs:
             echo "::error::src/config.ts expects $wheel, but opm built: $(cd dist && ls *.whl)"
             exit 1
           fi
+          if ! grep -q "dist/$wheel'" sw.js; then
+            echo "::error::sw.js does not cache dist/$wheel, the wheel src/config.ts names"
+            exit 1
+          fi
 
       # opm merges TEI customizations onto this schema; it downloads it itself, but the
       # browser cannot (GitHub release files allow no cross-origin fetch), so it is served beside the wheel
