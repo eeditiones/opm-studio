@@ -75,7 +75,8 @@ function walkModels(
 
 /**
  * First XML error anywhere in an elementSpec — in its description, or in any
- * rule's description or template. Saving is held back until it is fixed, so
+ * rule's description, template or rendition CSS (written as element content,
+ * so a bare `&` or `<` breaks it). Saving is held back until it is fixed, so
  * the form can never write markup that would break the document.
  */
 export function validateElementSpecXml(spec: ElementSpec): string | undefined {
@@ -87,6 +88,12 @@ export function validateElementSpecXml(spec: ElementSpec): string | undefined {
     const ruleDesc = validateXmlFragment(model.desc ?? "");
     if (ruleDesc) {
       return `Description: ${ruleDesc}`;
+    }
+    for (const r of model.renditions) {
+      const css = validateXmlFragment(r.css);
+      if (css) {
+        return `Rendition CSS: ${css}`;
+      }
     }
     return isXmlTemplateOutput(model.output)
       ? validateXmlFragment(model.template ?? "")

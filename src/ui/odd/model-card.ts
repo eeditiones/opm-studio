@@ -421,6 +421,14 @@ export class ModelCard extends LitElement {
     `;
   }
 
+  /** Renditions whose CSS field has focus: their errors wait until the user leaves it. */
+  private editingCss = new WeakSet<object>();
+
+  /** Why a rendition's CSS would break the ODD (a bare `&` or `<`), once the user has left the field. */
+  private renditionError(r: { css: string }): string | undefined {
+    return this.editingCss.has(r) ? undefined : validateXmlFragment(r.css);
+  }
+
   private renditionsSection(limit: number): TemplateResult {
     const m = this.model;
     return html`
@@ -448,7 +456,14 @@ export class ModelCard extends LitElement {
                 (v) => (r.scope = v || undefined),
                 "scope"
               )}
-              <label class="field grow">
+              <label
+                class="field grow ${this.renditionError(r) ? "invalid" : ""}"
+                @focusin=${() => this.editingCss.add(r)}
+                @focusout=${() => {
+                  this.editingCss.delete(r);
+                  this.requestUpdate();
+                }}
+              >
                 <span>Rendition CSS</span>
                 <cm-field
                   language="css"
@@ -458,6 +473,9 @@ export class ModelCard extends LitElement {
                     this.changed();
                   }}
                 ></cm-field>
+                ${this.renditionError(r)
+                  ? html`<div class="field-error" role="alert">${this.renditionError(r)}</div>`
+                  : nothing}
               </label>
               <button
                 class="icon"
