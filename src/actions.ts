@@ -1,7 +1,7 @@
 // ── actions: change state, then announce what changed ─────────────────────
 import { isMode } from './config.ts';
 import { persistNow } from './project/autosave.ts';
-import { exists, firstXml, isSource, oddPath, restore } from './project/fs.ts';
+import { exists, firstXml, isSource, makeDir, oddPath, restore } from './project/fs.ts';
 import type { ProjectMeta } from './project/store.ts';
 import type { ProjectFiles } from './project/zip.ts';
 import { emit, state } from './state.ts';
@@ -43,6 +43,7 @@ export function documentOdd(odd: string): void {
 export async function openProject(name: string, files: ProjectFiles, meta: ProjectMeta = {}): Promise<void> {
   await persistNow();
   restore(name, files);
+  for (const d of meta.dirs ?? []) makeDir(d);
   state.project = name; state.open = []; state.file = ''; state.docs = '';
   state.xml = meta.xml && exists(meta.xml) ? meta.xml : firstXml();
   state.mode = isMode(meta.mode) ? meta.mode : 'web';

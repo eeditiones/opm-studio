@@ -3,7 +3,7 @@ import type { ProjectFiles } from './zip.ts';
 import type { Mode } from '../config.ts';
 import type { Baseline } from './syncplan.ts';
 
-export interface ProjectMeta { xml?: string; mode?: Mode; folder?: FileSystemDirectoryHandle; sync?: Baseline }
+export interface ProjectMeta { xml?: string; mode?: Mode; folder?: FileSystemDirectoryHandle; sync?: Baseline; dirs?: string[] }
 export interface StoredProject { name: string; files: ProjectFiles; meta: ProjectMeta; updated: number }
 
 // The database keeps its pre-rename name, so projects saved before stay reachable.

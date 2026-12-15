@@ -114,7 +114,7 @@ OPM Studio sorts what you upload into the folder where opm expects it: XML docum
 
 When you upload a new ODD, OPM Studio asks whether it should become the project's ODD. When you upload a schema, it asks whether the editor should use it for autocompletion (see [Autocompletion and schemas](#autocompletion-and-schemas)). When you upload an XML document, it becomes the document being transformed. A single `.zip` file is treated differently: it is imported as a new project of its own (see below).
 
-To create an empty file instead, use the new-file button next to the upload button.
+To create an empty file instead, use the new-file button next to the upload button. To add a subfolder, such as `letters` in `data`, point at the folder in the file list and click its + button; you can then drop files onto the new folder. To move a file or folder within the project, drag it in the file list onto another folder, onto a file to put it beside that file, or onto the empty space below the list to move it to the top level.
 
 ## Directory synchronization
 

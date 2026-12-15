@@ -181,6 +181,7 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .row.sel { background: var(--accent-soft); }
 .row.dropover { background: var(--accent); }
 .row.dropover * { color: var(--accent-fg) !important; }
+#tree.rootover { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 5px; }
 .row .cr { font-size: 9px; color: var(--faint); }
 .row .tg { font: 600 8.5px var(--mono); letter-spacing: .02em; color: var(--faint); }
 .row.sel .tg { color: var(--accent); }
@@ -194,7 +195,7 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .row:hover .act { display: flex; }
 .row .act button { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 5px; height: 22px; font-size: 12px; }
 .row .act button:hover { color: var(--err); }
-.row .act button.use:hover { color: var(--accent); }
+.row .act button.use:hover, .row .act button[data-a=dir]:hover { color: var(--accent); }
 #dropzone { flex: none; margin: 10px; padding: 10px 12px; border: 1px dashed var(--btn-line); border-radius: 8px; background: transparent; display: flex; flex-direction: column; gap: 3px; text-align: left; cursor: pointer; font: inherit; color: var(--fg); }
 #dropzone:hover { border-color: var(--accent); }
 #dropzone b { font-weight: 500; font-size: 12.5px; }

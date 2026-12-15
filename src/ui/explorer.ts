@@ -3,7 +3,7 @@ import { openFile, showFile } from '../actions.ts';
 import { TEMPLATE_KIND } from '../config.ts';
 import { trackAdded } from '../telemetry.ts';
 import { setToml } from '@teipublisher/oddity-language-server/edit';
-import { abs, base, dirOf, exists, firstXml, readText, renamePath, walk, writeFile, type Entry } from '../project/fs.ts';
+import { abs, base, dirOf, exists, firstXml, makeDir, normPath, readText, renamePath, walk, writeFile, type Entry } from '../project/fs.ts';
 import { pipelineFiles, roleOf, vocabularyOf } from '../project/pipeline.ts';
 import { projectVocabulary, removePath, skeleton, type SkeletonKind } from '../runtime/opm.ts';
 import { emit, on, state } from '../state.ts';
@@ -12,6 +12,41 @@ import { $, el } from './dom.ts';
 import { icon } from './icons.ts';
 
 const collapsed = new Set<string>();
+
+// moving files and folders by dragging them onto a folder, onto a file (beside it) or onto empty space (top level)
+const MOVE = 'application/x-opm-path';
+let dragging: Entry | null = null;
+const clearDrop = () => { document.querySelectorAll('#tree .dropover').forEach(r => r.classList.remove('dropover')); $('tree').classList.remove('rootover'); };
+/** The folder a drag at e would move into, '' for the top level; null where it cannot go. */
+function dropFolder(e: DragEvent): string | null {
+  if (!dragging) return null;
+  const row = (e.target as Element).closest?.<HTMLElement>('#tree .row');
+  const folder = row ? (row.dataset.dir ? row.dataset.path! : dirOf(row.dataset.path!).replace(/\/$/, '')) : '';
+  // not where it is already, nor into itself
+  if (folder === dirOf(dragging.path).replace(/\/$/, '') || (dragging.dir && (folder === dragging.path || folder.startsWith(dragging.path + '/')))) return null;
+  return folder;
+}
+function initMove(): void {
+  const tree = $('tree');
+  tree.addEventListener('dragover', e => {
+    if (!e.dataTransfer?.types.includes(MOVE)) return;
+    clearDrop();
+    const folder = dropFolder(e);
+    if (folder === null) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    if (folder) tree.querySelector<HTMLElement>(`.row[data-dir="1"][data-path="${CSS.escape(folder)}"]`)?.classList.add('dropover');
+    else tree.classList.add('rootover');
+  });
+  tree.addEventListener('dragleave', e => { if (!tree.contains(e.relatedTarget as Node)) clearDrop(); });
+  tree.addEventListener('drop', e => {
+    const folder = dropFolder(e), f = dragging;
+    clearDrop();
+    if (folder === null || !f) return;
+    e.preventDefault();
+    collapsed.delete(folder);
+    moveEntry(f, (folder ? folder + '/' : '') + base(f.path));
+  });
+}
 
 function renderTree(): void {
   const tree = $('tree');
@@ -27,10 +62,14 @@ function renderTree(): void {
     const row = el('div', { className: 'row' + (f.dir ? ' dir' : '') + (f.path === state.file ? ' sel' : '') });
     row.style.setProperty('--d', String(f.path.split('/').length - 1));
     row.dataset.path = f.path; row.dataset.dir = f.dir ? '1' : '';
+    // opm.toml has to stay at the top, where opm looks for it
+    row.draggable = f.path !== 'opm.toml';
+    row.ondragstart = e => { dragging = f; e.dataTransfer!.setData(MOVE, f.path); e.dataTransfer!.effectAllowed = 'move'; };
+    row.ondragend = () => { dragging = null; clearDrop(); };
     // an ODD not in use gets a button that makes the transforms use it
     const use = !f.dir && /\.odd$/i.test(f.path) && f.path !== pipeline.odd
       ? '<button data-a="use" class="use" aria-label="Use for transforms" data-tip="Use this ODD for transforms">▶</button>' : '';
-    row.innerHTML = `<span class="cr"></span><span class="tg"></span><span class="nm"></span><span class="rd"></span><span class="act">${use}<button data-a="ren" aria-label="Rename">✎</button><button data-a="del" aria-label="Delete">✕</button></span>`;
+    row.innerHTML = `<span class="cr"></span><span class="tg"></span><span class="nm"></span><span class="rd"></span><span class="act">${use}${f.dir ? '<button data-a="dir" aria-label="New folder" data-tip="New folder inside">+</button>' : ''}<button data-a="ren" aria-label="Rename">✎</button><button data-a="del" aria-label="Delete">✕</button></span>`;
     const [cr, tg, nm, rd] = row.children as unknown as HTMLElement[];
     cr.textContent = f.dir ? (collapsed.has(f.path) ? '▸' : '▾') : '';
     tg.textContent = f.dir ? '' : icon(f.path);
@@ -41,6 +80,7 @@ function renderTree(): void {
       if (a === 'del') return void deleteEntry(f);
       if (a === 'ren') return void renameEntry(f);
       if (a === 'use') return useOdd(f.path);
+      if (a === 'dir') return void newFolder(f.path);
       if (f.dir) { collapsed.has(f.path) ? collapsed.delete(f.path) : collapsed.add(f.path); renderTree(); }
       else openFile(f.path);
     };
@@ -95,7 +135,12 @@ async function deleteEntry(f: Entry): Promise<void> {
 
 async function renameEntry(f: Entry): Promise<void> {
   const to = (await ask({ title: f.dir ? 'Rename folder' : 'Rename file', text: 'New path, relative to the project root.', ok: 'Rename', input: f.path }))?.trim();
-  if (!to || to === f.path) return;
+  if (to) moveEntry(f, to);
+}
+
+/** Move or rename a file or folder to path to, and follow it wherever it is open. */
+function moveEntry(f: Entry, to: string): void {
+  if (to === f.path) return;
   if (exists(to)) return void notify('Already exists', ' exists already.', to);
   renamePath(f.path, to);
   const re = (p: string) => p === f.path ? to : p.startsWith(f.path + '/') ? to + p.slice(f.path.length) : p;
@@ -166,7 +211,20 @@ async function newFile(): Promise<void> {
   openFile(p);
 }
 
+/** Ask for the name of a folder to make inside parent. */
+async function newFolder(parent: string): Promise<void> {
+  const name = (await ask({ title: 'New folder', text: `Name of the folder to create in ${parent}.`, ok: 'Create', input: '' }))?.trim();
+  if (!name) return;
+  const p = normPath(parent + '/' + name);
+  if (!p.startsWith(parent + '/')) return;
+  if (exists(p)) return void notify('Already exists', ' exists already.', p);
+  makeDir(p);
+  for (let d = p; d; d = dirOf(d).replace(/\/$/, '')) collapsed.delete(d);
+  emit('files');
+}
+
 export function initExplorer(): void {
   $('new-file').onclick = () => void newFile();
+  initMove();
   on(['project', 'files', 'config', 'file', 'source'], renderTree);
 }

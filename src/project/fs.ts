@@ -42,6 +42,12 @@ export function walk(rel = ''): Entry[] {
   }
   return out;
 }
+/** Folders with nothing in them, which a snapshot of the files leaves out. */
+export const emptyDirs = (): string[] => {
+  const all = walk();
+  return all.filter(f => f.dir && !all.some(g => g.path.startsWith(f.path + '/'))).map(f => f.path);
+};
+export const makeDir = (p: string): void => { py.FS.mkdirTree(abs(p)); };
 export const projectFiles = () => walk().filter(f => !f.dir).map(f => f.path);
 
 export function snapshot(): ProjectFiles {
