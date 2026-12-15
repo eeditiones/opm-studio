@@ -1,6 +1,6 @@
 // App files are cached up front; the large CDN downloads (Pyodide, Python
 // packages, marked, Paged.js, the Typst compiler) are cached the first time they are used.
-const VERSION = 'v21';
+const VERSION = 'v22';
 const APP = `opm-app-${VERSION}`, CDN = 'opm-cdn';
 // chunked output, put there by the page (src/ui/previews/site.ts) and served as if from a server
 const PREVIEW = 'opm-preview', PREVIEW_PATH = new URL('preview/', self.registration.scope).pathname;

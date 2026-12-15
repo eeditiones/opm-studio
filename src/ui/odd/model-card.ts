@@ -8,7 +8,7 @@ import {
   SCOPES,
   isXmlTemplateOutput,
 } from "../../odd/oddTypes.ts";
-import { onDragStart, onDragOver, onDragLeave, onDrop, onDragEnd } from "./dnd.ts";
+import { onDragStart, onDragOver, onDragOverEnd, onDragLeave, onDrop, onDragEnd } from "./dnd.ts";
 import {
   copyModel,
   pasteModel,
@@ -123,6 +123,12 @@ export class ModelCard extends LitElement {
     this.dispatchEvent(
       new CustomEvent("odd-change", { bubbles: true, composed: true })
     );
+  }
+
+  /** After a drag and drop: a move between lists changes cards beyond this one. */
+  private moved() {
+    this.changed();
+    this.dispatchEvent(new CustomEvent("odd-moved", { bubbles: true, composed: true }));
   }
 
   render() {
@@ -501,7 +507,14 @@ export class ModelCard extends LitElement {
     };
     const clip = modelClipType();
     return html`
-      <div class="section nested">
+      <div
+        class="section nested"
+        @dragover=${(e: DragEvent) => onDragOverEnd(e, m.models, allowed)}
+        @dragleave=${(e: DragEvent) => onDragLeave(e)}
+        @drop=${(e: DragEvent) => {
+          if (onDrop(e)) this.moved();
+        }}
+      >
         <div class="section-head">
           <strong>Nested models</strong>
           ${allowed.map(
@@ -536,10 +549,10 @@ export class ModelCard extends LitElement {
               .modelOpenState=${this.modelOpenState}
               .siblingTypes=${allowed}
               @dragstart=${(e: DragEvent) => onDragStart(e, m.models, i)}
-              @dragover=${(e: DragEvent) => onDragOver(e, m.models, i)}
+              @dragover=${(e: DragEvent) => onDragOver(e, m.models, i, allowed)}
               @dragleave=${(e: DragEvent) => onDragLeave(e)}
               @drop=${(e: DragEvent) => {
-                if (onDrop(e, m.models)) this.changed();
+                if (onDrop(e)) this.moved();
               }}
               @dragend=${() => onDragEnd()}
               .onRemove=${(idx: number) => {

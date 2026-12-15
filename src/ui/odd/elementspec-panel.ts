@@ -63,6 +63,12 @@ export class ElementSpecPanel extends LitElement {
     );
   }
 
+  /** After a drag and drop: a move between lists changes cards beyond this panel. */
+  private moved() {
+    this.changed();
+    this.dispatchEvent(new CustomEvent("odd-moved", { bubbles: true, composed: true }));
+  }
+
   /**
    * The element's own `<desc>`. Edited as markup rather than plain text: a
    * `<desc>` may carry phrase-level markup such as `<gi>` and `<ref>`, and
@@ -190,10 +196,10 @@ export class ElementSpecPanel extends LitElement {
                   .fires=${i === fallback}
                   .elsewhere=${!forChannel(m)}
                   @dragstart=${(e: DragEvent) => onDragStart(e, spec.models, i)}
-                  @dragover=${(e: DragEvent) => onDragOver(e, spec.models, i)}
+                  @dragover=${(e: DragEvent) => onDragOver(e, spec.models, i, SPEC_RULE_TYPES)}
                   @dragleave=${(e: DragEvent) => onDragLeave(e)}
                   @drop=${(e: DragEvent) => {
-                    if (onDrop(e, spec.models)) this.changed();
+                    if (onDrop(e)) this.moved();
                   }}
                   @dragend=${() => onDragEnd()}
                   .onRemove=${(idx: number) => {

@@ -60,6 +60,7 @@ export class OddEditor extends LitElement {
     super.connectedCallback();
     this.modelOpenState.onChange = () => this.requestUpdate();
     this.addEventListener("odd-change", this.scheduleSave);
+    this.addEventListener("odd-moved", this.onMoved);
     this.addEventListener("spec-ident-change", this.onIdentChange);
     this.unsubClip = onClipChange(() => this.requestUpdate());
   }
@@ -149,6 +150,11 @@ export class OddEditor extends LitElement {
     void this.updateComplete.then(() =>
       this.querySelector(".spec-item.active")?.scrollIntoView({ block: "nearest" }));
   }
+
+  /** A model moved between lists: both the list it left and the one it joined re-render. */
+  private onMoved = () => {
+    this.querySelectorAll<LitElement>("elementspec-panel, model-card").forEach((c) => c.requestUpdate());
+  };
 
   private onIdentChange = () => {
     // Refresh the label in the list without touching the selection
