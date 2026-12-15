@@ -118,11 +118,27 @@ export class CmField extends LitElement {
       // wipe a trailing newline or space the user is in the middle of typing.
       const typing =
         this.view.hasFocus && current.trim() === (this.value ?? "").trim();
-      if (!typing && current !== (this.value ?? "")) {
+      const next = this.value ?? "";
+      if (!typing && current !== next) {
+        // Replace only the part that differs, so a rewrite made while typing
+        // (e.g. `"` normalised to `''`) leaves the cursor where the user is:
+        // inside the change it keeps its offset from the change's start.
+        let start = 0;
+        const max = Math.min(current.length, next.length);
+        while (start < max && current[start] === next[start]) start++;
+        let end = 0;
+        while (end < max - start && current[current.length - 1 - end] === next[next.length - 1 - end]) end++;
+        const oldTo = current.length - end, newTo = next.length - end;
+        const cursor = this.view.state.selection.main.head;
+        const anchor =
+          cursor <= start ? cursor
+          : cursor > oldTo ? cursor + next.length - current.length
+          : Math.min(cursor, newTo);
         this.syncing = true;
         try {
           this.view.dispatch({
-            changes: { from: 0, to: current.length, insert: this.value ?? "" },
+            changes: { from: start, to: oldTo, insert: next.slice(start, newTo) },
+            ...(this.view.hasFocus ? { selection: { anchor } } : {}),
           });
         } finally {
           this.syncing = false;
