@@ -9,25 +9,27 @@ export function localName(name: string | null): string {
   return idx === -1 ? name : name.slice(idx + 1);
 }
 
-/** Escape a string for use inside a double-quoted XML attribute value. */
+/**
+ * Escape a string for use inside a double-quoted XML attribute value. A
+ * character reference the user typed (`&#x2197;`, `&#8599;`) is kept as one,
+ * as in the source view; any other `&` is escaped.
+ */
 export function escapeXmlAttr(value: string): string {
   return value
-    .replace(/&/g, "&amp;")
+    .replace(/&(?!#(?:\d+|x[0-9a-fA-F]+);)/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/"/g, "&quot;");
 }
 
-/** Decode XML entities in an attribute value (@xml-tools leaves them literal). */
+/**
+ * Decode the predefined XML entities in an attribute value (@xml-tools leaves
+ * them literal). Character references stay as written, so the form shows and
+ * writes back `&#x2197;` rather than an arrow; escapeXmlAttr keeps them.
+ */
 export function unescapeXmlAttr(value: string): string {
   return value.replace(
-    /&(?:#(\d+)|#x([0-9a-fA-F]+)|(quot|lt|gt|apos|amp));/g,
-    (_, dec: string | undefined, hex: string | undefined, name: string | undefined) => {
-      if (dec !== undefined) {
-        return String.fromCharCode(Number(dec));
-      }
-      if (hex !== undefined) {
-        return String.fromCharCode(parseInt(hex, 16));
-      }
+    /&(quot|lt|gt|apos|amp);/g,
+    (_, name: string) => {
       const entities: Record<string, string> = {
         quot: '"',
         lt: "<",
@@ -35,7 +37,7 @@ export function unescapeXmlAttr(value: string): string {
         apos: "'",
         amp: "&",
       };
-      return name ? entities[name] : "&";
+      return entities[name];
     }
   );
 }
