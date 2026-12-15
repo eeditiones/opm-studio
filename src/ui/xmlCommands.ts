@@ -2,6 +2,8 @@
 // Shared by the source editor and the ODD editor's template fields. Each
 // command has a shortcut and an entry in the editor's context menu.
 import { EditorSelection, Facet, Prec, StateEffect, StateField, type EditorState, type Extension, type SelectionRange } from '@codemirror/state';
+import { ensureSyntaxTree, syntaxTree } from '@codemirror/language';
+import type { SyntaxNode } from '@lezer/common';
 import { EditorView, keymap, showPanel, type Command, type Panel } from '@codemirror/view';
 import {
   removeElementTags, selectElement as select, splitElement as split, surroundWithElement as wrap, type ElementEdit,
@@ -166,6 +168,42 @@ export const XML_COMMANDS = {
   remove: { label: 'Remove element tags', key: 'Mod-Shift-x', run: removeElement },
 } satisfies Record<string, Entry>;
 
+const tagName = (state: EditorState, element: SyntaxNode): string | null => {
+  const name = (element.getChild('OpenTag') ?? element.getChild('SelfClosingTag'))?.getChild('TagName');
+  return name ? state.sliceDoc(name.from, name.to) : null;
+};
+
+/**
+ * The XPath of the element (or attribute) at pos, e.g. /TEI/text/body/div[2]/p/@rend:
+ * names as written, with a position only where the parent has more than one element of that name.
+ */
+export function xpathAt(state: EditorState, pos: number): string | null {
+  const tree = ensureSyntaxTree(state, state.doc.length, 2000) ?? syntaxTree(state);
+  let node: SyntaxNode | null = tree.resolveInner(pos, 1);
+  const steps: string[] = [];
+  for (let n: SyntaxNode | null = node; n; n = n.parent) {
+    if (n.name === 'Attribute') {
+      const name = n.getChild('AttributeName');
+      if (name) steps.push('@' + state.sliceDoc(name.from, name.to));
+      break;
+    }
+    if (n.name === 'Element') break;
+  }
+  for (; node; node = node.parent) {
+    if (node.name !== 'Element') continue;
+    const name = tagName(state, node);
+    if (!name) continue;
+    let index = 0, count = 0;
+    for (let c = node.parent?.firstChild ?? null; c; c = c.nextSibling) {
+      if (c.name !== 'Element' || tagName(state, c) !== name) continue;
+      count++;
+      if (c.from === node.from) index = count;
+    }
+    steps.push(count > 1 ? `${name}[${index}]` : name);
+  }
+  return steps.length && !steps[steps.length - 1].startsWith('@') ? '/' + steps.reverse().join('/') : null;
+}
+
 const clipboard: Entry[] = [
   { label: 'Cut', key: 'Mod-x', run: v => {
     const { from, to } = v.state.selection.main;
@@ -174,6 +212,7 @@ const clipboard: Entry[] = [
     v.dispatch({ changes: { from, to }, userEvent: 'delete.cut' });
   } },
   { label: 'Copy', key: 'Mod-c', run: v => { const { from, to } = v.state.selection.main; void navigator.clipboard.writeText(v.state.sliceDoc(from, to)); } },
+  { label: 'Copy XPath', run: v => { const path = xpathAt(v.state, v.state.selection.main.head); if (path) void navigator.clipboard.writeText(path); } },
   { label: 'Paste', key: 'Mod-v', run: async v => {
     const text = await navigator.clipboard.readText().catch(() => null);
     if (text !== null) v.dispatch(v.state.replaceSelection(text), { userEvent: 'input.paste', scrollIntoView: true });
