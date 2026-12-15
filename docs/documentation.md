@@ -130,7 +130,7 @@ Firefox and Safari do not allow web pages to write to folders, so these options 
 
 ## Editing XML
 
-Four commands help with markup. They are available from the editor's context menu (right click; hold <kbd>Shift</kbd> for the browser's own menu), by keyboard, and in the ODD editor all but splitting also from the buttons above a template.
+Five commands help with markup. They are available from the editor's context menu (right click; hold <kbd>Shift</kbd> for the browser's own menu), by keyboard, and in the ODD editor all but splitting also from the buttons above a template.
 
 | Command | Windows / Linux | Mac |
 |---|---|---|
@@ -138,6 +138,7 @@ Four commands help with markup. They are available from the editor's context men
 | Select the element around the cursor; press again for its parent | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>E</kbd> |
 | Split the element around the cursor in two, at the cursor | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> | <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>Return</kbd> |
 | Remove the tags of the element around the cursor, keeping its content | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> | <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>X</kbd> |
+| Comment the selected lines out, or in again (also in CSS and TOML) | <kbd>Ctrl</kbd>+<kbd>/</kbd>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>7</kbd> on German keyboards | <kbd>⌘</kbd>+<kbd>/</kbd>, or <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>7</kbd> on German keyboards |
 
 The preferences (the sliders icon in the top bar) set the editor's font and size, how many spaces one indentation step takes (4 unless you change it), and whether long lines wrap. They are kept in your browser.
 

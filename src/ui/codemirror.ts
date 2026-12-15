@@ -1,7 +1,7 @@
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState, Compartment, type EditorSelection, type Extension, type StateEffect, type Text } from '@codemirror/state';
 import { keymap, lineNumbers, Decoration, ViewPlugin, MatchDecorator, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { indentWithTab } from '@codemirror/commands';
+import { indentWithTab, toggleComment } from '@codemirror/commands';
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
 import { xml, xmlLanguage } from '@codemirror/lang-xml';
@@ -117,7 +117,9 @@ export function createEditor(parent: HTMLElement, onChange: () => void, onValidi
   const stateFor = (text: string, kind: EditorKind) => EditorState.create({
     doc: text,
     extensions: [
-      basicSetup, keymap.of([indentWithTab]), theme, syntaxHighlighting(highlightStyle),
+      basicSetup, keymap.of([indentWithTab]),
+      // Mod-/ comes with basicSetup; where / takes Shift, as on a German keyboard (⇧7), this one is at hand
+      keymap.of([{ key: 'Mod-Shift-7', run: toggleComment, preventDefault: true }]), theme, syntaxHighlighting(highlightStyle),
       lang.of(kind ? LANGS[kind]() : []), schemaExt.of([]), layoutConf.of(layoutExt(layout)),
       kind === 'xml' || kind === 'odd' ? [xmlCommands(), xmlExtras()] : [],
       EditorView.updateListener.of(u => { if (u.docChanged) onChange(); }),

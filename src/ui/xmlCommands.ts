@@ -4,6 +4,7 @@
 import { EditorSelection, Facet, Prec, StateEffect, StateField, type EditorState, type Extension, type SelectionRange } from '@codemirror/state';
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
+import { toggleComment } from '@codemirror/commands';
 import { EditorView, keymap, showPanel, type Command, type Panel } from '@codemirror/view';
 import {
   removeElementTags, selectElement as select, splitElement as split, surroundWithElement as wrap, type ElementEdit,
@@ -166,6 +167,7 @@ export const XML_COMMANDS = {
   select: { label: 'Select element', key: 'Mod-Shift-e', run: selectElement },
   split: { label: 'Split element', key: 'Mod-Shift-Enter', run: splitElement },
   remove: { label: 'Remove element tags', key: 'Mod-Shift-x', run: removeElement },
+  comment: { label: 'Comment in/out', key: 'Mod-/', run: toggleComment },
 } satisfies Record<string, Entry>;
 
 const tagName = (state: EditorState, element: SyntaxNode): string | null => {
