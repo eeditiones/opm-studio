@@ -68,7 +68,6 @@ async function takeFiles(list: FileList | File[], folder?: string): Promise<void
 
 export function initUploads(): void {
   $('upload').onclick = () => $('file-up').click();
-  $('dropzone').onclick = () => $('file-up').click();
   $<HTMLInputElement>('file-up').onchange = e => {
     const input = e.target as HTMLInputElement;
     if (input.files) void takeFiles(input.files);
@@ -82,7 +81,7 @@ export function initUploads(): void {
   addEventListener('dragenter', e => {
     if (!hasFiles(e) || !state.project) return;
     depth++; overlay(true);
-    $('drop-msg').textContent = 'Drop to add to ' + state.project;
+    $('drop-title').textContent = 'Drop to add to ' + state.project;
   });
   addEventListener('dragleave', e => { if (hasFiles(e) && --depth <= 0) { depth = 0; overlay(false); } });
   addEventListener('dragover', e => {

@@ -94,7 +94,6 @@ function renderPipeline(): void {
   box.replaceChildren();
   box.hidden = !state.project;
   if (!state.project) return;
-  box.append(el('div', { className: 'cap', textContent: 'Pipeline' }));
   const f = pipelineFiles();
   const rows: [string, string, string][] = [['Source', f.source, 'none'], ['ODD', f.odd, 'none']];
   if (TEMPLATE_KIND[state.mode]) rows.push(['Template', f.template, 'opm default']);

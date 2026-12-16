@@ -31,26 +31,33 @@ const nextAfterRender = (d: Driver) => requestAnimationFrame(() => setTimeout(()
 
 function projectSteps(): Step[] {
   const odd = pipelineFiles().odd, hasOdd = !!odd && exists(odd);
+  const oddRow = `#tree .row[data-path="${CSS.escape(odd ?? '')}"]`;
   return [
-    { element: '#explorer', popover: { title: 'Project files', description: 'The pipeline at the top lists the files currently used in the transformation: the XML source, the ODD and the template. Click a file to open it.', side: 'right' } },
+    { element: '#tree', popover: { title: 'Project files', description: 'All files of the project: XML documents in data/, the ODD and its CSS in odd/, templates in templates/. Click a file to open it in the editor, drag files to move them between folders.', side: 'right' } },
     ...(visible('#tree .row[data-path="opm.toml"]') ? [
       { element: '#tree .row[data-path="opm.toml"]', popover: { title: 'opm.toml', description: 'The central project configuration: all relevant settings can be changed here.', side: 'right' as Side } },
     ] : []),
-    ...(visible('#dropzone') ? [
-      { element: '#dropzone', popover: { title: 'Add your files', description: 'Drop files here, or click to pick them. Each file is automatically placed in the correct folder: XML documents go into data/, ODDs to odd/, everything else to templates/.', side: 'right' as Side } },
+    ...(visible('#upload') ? [
+      { element: '#upload', popover: { title: 'Add your files', description: 'Click to pick files, or drop them anywhere in the window. Each file is automatically placed in the correct folder: XML documents go into data/, ODDs and CSS to odd/, everything else to templates/. Drop onto a folder in the tree to put them there instead.', side: 'right' as Side } },
     ] : []),
+    { element: '#pipeline', popover: { title: 'Pipeline', description: 'The files currently used in the transformation: the XML source, the ODD and the template. Click one to open it.', side: 'right' } },
     ...(state.xml && exists(state.xml) ? [
       // going Back from the ODD steps brings the document back into the editor
       { element: '#p-src', onHighlightStarted: () => { if (state.file !== state.xml) showFile(state.xml); }, popover: { title: 'The XML editor', description: `A validating XML editor with schema-aware autocomplete: it knows which elements or attributes are allowed in which position. Errors will be underlined and the badge on top tells you whether the document is valid. Right-click for element commands such as <i>Surround with element</i> (${keyLabel('Mod-e')}). Changes are saved automatically (in the browser, unless you defined a synchronized directory).`, side: 'right' as Side } },
     ] : []),
     ...(hasOdd ? [
-      { element: '#pipeline .pipe:nth-of-type(2)', popover: { title: 'Open the ODD', description: 'The ODD describes how each element is rendered.', side: 'right' as Side,
+      // the ODD's row in the file tree, or its pipeline entry if its folder is folded
+      { element: visible(oddRow) ? oddRow : '#pipeline .pipe:nth-of-type(2)', popover: { title: 'Open the ODD', description: 'The ODD describes how each element is rendered.', side: 'right' as Side,
         onNextClick: (_e: unknown, _s: unknown, { driver }: { driver: Driver }) => { openFile(odd); nextAfterRender(driver); } } },
       { element: '#p-src', popover: { title: 'Edit the ODD', description: 'An ODD is written in TEI/XML, but because one can easily loose overview, there\'s a visual ODD editor. Use it to create your transformation rules. Changes take effect immediately.', side: 'right' as Side } },
     ] : []),
     { element: '#modes', popover: { title: 'Choose the output', description: 'Pick the target media: a web page, HTML for print, EPUB, Typst for PDF, and more. Hover over a media type to see what it does.', side: 'bottom' } },
     { element: '#modes [data-mode="chunk"]', popover: { title: 'Build a website', description: 'Website is special: instead of a single page it generates a complete static website based on the configuration given in opm.toml. It can cover just the open document or all documents in the collection.', side: 'bottom' } },
     { element: '#out', popover: { title: 'Preview', description: 'Preview of the transformed content corresponding to the current XML source. Download it from the bar above, or enlarge the preview to the whole window.', side: 'left' } },
+    // the picker is offered only for a rendered HTML preview
+    ...(visible('#pick') ? [
+      { element: '#pick', popover: { title: 'Inspect ODD rules', description: 'Enable the picker and mouse over elements in the preview to see which ODD rules generated which HTML output. Or right click in the XML editor to see which rule would apply to the current element.', side: 'bottom' as Side } },
+    ] : []),
     AGAIN,
   ];
 }
