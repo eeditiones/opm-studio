@@ -131,7 +131,8 @@ function showBinary(p: string): void {
 }
 
 function renderTabs(): void {
-  $('tabs').replaceChildren(...state.open.map(p => {
+  const tabs = $('tabs'), left = tabs.scrollLeft;
+  tabs.replaceChildren(...state.open.map(p => {
     const b = el('button', { className: 'tab' });
     b.dataset.tip = p;
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(p === state.file));
@@ -141,6 +142,65 @@ function renderTabs(): void {
     b.onclick = e => { if ((e.target as Element).classList.contains('x')) closeTab(p); else openFile(p); };
     return b;
   }));
+  // replacing the tabs resets the scroll position: restore it, then bring the current tab into view
+  tabs.scrollLeft = left;
+  // (by hand: scrollIntoView would also scroll the panes around it)
+  const cur = tabs.querySelector<HTMLElement>('[aria-selected=true]');
+  if (cur) {
+    const start = cur.offsetLeft, end = start + cur.offsetWidth;
+    if (start < tabs.scrollLeft) tabs.scrollLeft = start;
+    else if (end > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = end - tabs.clientWidth;
+  }
+  updateTabsMore();
+}
+
+/** Show the menu of all open files only when some tabs are scrolled out of view. */
+function updateTabsMore(): void {
+  const tabs = $('tabs');
+  $('tabs-more').hidden = tabs.scrollWidth <= tabs.clientWidth + 1;
+}
+
+function closeTabsMenu(): void {
+  $('tabs-pop').hidden = true;
+  $('tabs-more').setAttribute('aria-expanded', 'false');
+}
+
+function openTabsMenu(): void {
+  const pop = $('tabs-pop'), btn = $('tabs-more');
+  pop.replaceChildren(...state.open.map(p => {
+    const b = el('button', { onclick: () => { closeTabsMenu(); openFile(p); } });
+    b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(p === state.file));
+    b.title = p;
+    b.append(el('span', { className: 'ck', textContent: p === state.file ? '✓' : '' }), el('span', { className: 'nm', textContent: base(p) }));
+    return b;
+  }));
+  pop.hidden = false;
+  // right-aligned under the button, kept inside the window
+  const r = btn.getBoundingClientRect();
+  pop.style.left = Math.max(16, r.right - pop.offsetWidth) + 'px'; pop.style.top = (r.bottom + 4) + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  (pop.querySelector<HTMLElement>('[aria-checked=true]') ?? pop.querySelector('button'))?.focus();
+}
+
+function initTabs(): void {
+  const tabs = $('tabs'), pop = $('tabs-pop');
+  // a vertical wheel scrolls the tab strip sideways
+  tabs.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault(); tabs.scrollLeft += e.deltaY;
+  }, { passive: false });
+  new ResizeObserver(updateTabsMore).observe(tabs);
+  $('tabs-more').onclick = () => { if (pop.hidden) openTabsMenu(); else closeTabsMenu(); };
+  document.addEventListener('pointerdown', e => {
+    if (!pop.hidden && !(e.target as Element).closest('#tabs-pop, #tabs-more')) closeTabsMenu();
+  });
+  pop.addEventListener('keydown', e => {
+    const items = [...pop.querySelectorAll('button')], i = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'Escape') { closeTabsMenu(); $('tabs-more').focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'Tab') closeTabsMenu();
+  });
 }
 
 function renderKind(): void {
@@ -183,6 +243,7 @@ export function showLine(p: string, line: number, column?: number): void {
 }
 
 export function initEditor(): void {
+  initTabs();
   editor = createEditor($('src'), () => {
     if (!state.file) return;
     writeFile(state.file, editor.getValue());

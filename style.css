@@ -208,8 +208,10 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 /* editor */
 #p-src { position: relative; }
 .tabsbar { padding: 0 8px 0 0; background: var(--panel-2); overflow: hidden; align-items: flex-end; }
-.tabs { display: flex; align-items: flex-end; min-width: 0; height: 40px; overflow: hidden; }
-.tab { position: relative; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 8px 0 12px; margin-bottom: -1px; border: 0; border-right: 1px solid var(--line); border-top: 2px solid transparent; background: transparent; color: var(--muted); cursor: pointer; min-width: 0; flex: 0 1 auto; font: inherit; }
+.tabs { position: relative; display: flex; align-items: flex-end; min-width: 0; height: 40px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+#tabs-more { align-self: center; margin-left: 2px; }
+.tab { position: relative; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 8px 0 12px; margin-bottom: -1px; border: 0; border-right: 1px solid var(--line); border-top: 2px solid transparent; background: transparent; color: var(--muted); cursor: pointer; min-width: 120px; max-width: 240px; flex: none; font: inherit; }
 .tab[aria-selected=true] { background: var(--panel); border-top-color: var(--accent); color: var(--fg); }
 .tab .ico { font: 600 8.5px var(--mono); color: var(--accent); flex: none; }
 .tab .lbl { font: 500 12.5px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

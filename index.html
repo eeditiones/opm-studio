@@ -16,6 +16,7 @@
 </head>
 <body>
 <div class="menu" id="proj-pop" role="menu" hidden></div>
+<div class="menu" id="tabs-pop" role="menu" hidden></div>
 <div id="splash" role="status" aria-live="polite">
   <div class="splash-box">
     <img src="icon.svg" alt="" width="56" height="56">
@@ -58,7 +59,7 @@
     <button id="dropzone"><b>Drop files or click to upload</b><small>XML → data/ · ODD and CSS → odd/ · everything else → templates/</small></button>
   </aside>
   <section class="pane" id="p-src">
-    <div class="phead tabsbar"><div class="tabs" id="tabs" role="tablist"></div></div>
+    <div class="phead tabsbar"><div class="tabs" id="tabs" role="tablist"></div><button class="ibtn" id="tabs-more" aria-label="All open files" aria-haspopup="menu" aria-expanded="false" data-tip="All open files" hidden><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
     <div class="subbar">
       <span id="crumbs"></span>
       <span class="role" id="role" hidden></span>
