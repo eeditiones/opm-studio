@@ -66,7 +66,7 @@ select, .btn, input[type=text] { font: inherit; padding: 0 .6rem; height: 30px; 
 #tpl { min-width: 60px; flex: 1 1 auto; text-overflow: ellipsis; }
 .btn.dl { flex: none; }
 .outbar { container-type: inline-size; }
-@container (max-width: 480px) { #download, #print { font-size: 0; gap: 0; padding: 0 9px; } }
+@container (max-width: 480px) { #download, #print { font-size: 0; gap: 0; padding: 0 9px; } .tpl-word { display: none; } }
 #print { display: flex; align-items: center; gap: 6px; height: 28px; flex: none; }
 #print[hidden] { display: none; }
 #print:disabled { opacity: .5; cursor: wait; }
@@ -224,7 +224,7 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 /* output */
 .outbar label { display: flex; align-items: center; gap: 6px; color: var(--muted); min-width: 0; }
 .outbar label[hidden] { display: none; }
-.outbar select { height: 28px; max-width: 230px; padding: 0 8px; }
+.outbar select { height: 28px; max-width: 160px; padding: 0 8px; }
 .warn { margin: 10px 14px 0; padding: 8px 12px; border: 1px solid var(--warn-line); border-radius: 7px; background: var(--warn-bg); color: var(--warn-fg); font-size: 12.5px; line-height: 1.45; flex: none; }
 .warn[hidden] { display: none; }
 #note { margin: 10px 14px 0; padding: 8px 12px; border-radius: 7px; background: var(--panel); color: var(--muted); font-size: 12.5px; line-height: 1.45; flex: none; }

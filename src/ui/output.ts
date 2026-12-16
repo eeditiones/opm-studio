@@ -267,7 +267,9 @@ function showError(text: string, fallback?: string): void {
 const hideDownload = () => { $('download').hidden = true; hidePrint(); };
 function setDownload(file: string, onclick: () => void): void {
   const dl = $<HTMLButtonElement>('download');
-  dl.innerHTML = DOWNLOAD; dl.append(file); dl.dataset.tip = 'Download ' + file; dl.hidden = false;
+  // the label names only the format; the full file name is in the tooltip
+  dl.innerHTML = DOWNLOAD; dl.append(file.replace(/^.*\./, '').toUpperCase());
+  dl.dataset.tip = 'Download ' + file; dl.setAttribute('aria-label', 'Download ' + file); dl.hidden = false;
   dl.onclick = onclick;
 }
 function hidePrint(): void { $('print').hidden = true; }
@@ -483,11 +485,19 @@ function refreshTemplates(): void {
   // web and print share the .html suffix: print templates carry "print" in their name
   const print = (p: string) => /print[^/]*$/.test(p);
   // opm/ holds the base templates the others extend (opm init --base): not pages of their own
-  for (const p of projectFiles().filter(p => suffix.test(p) && !/(^|\/)opm\//.test(p)
-    && (kind !== 'html' || print(p) === (state.mode === 'print')))) sel.append(new Option(p, p));
+  const paths = projectFiles().filter(p => suffix.test(p) && !/(^|\/)opm\//.test(p)
+    && (kind !== 'html' || print(p) === (state.mode === 'print')));
+  // list templates by file name without folder and suffix; the full path only where two names clash
+  const short = (p: string) => p.replace(/^.*\//, '').replace(suffix, '');
+  const clash = (p: string) => paths.some(q => q !== p && short(q) === short(p));
+  for (const p of paths) {
+    const o = new Option(clash(p) ? p : short(p), p);
+    o.title = p; sel.append(o);
+  }
   const cur = tomlString(config(), 'transform.' + state.mode, 'template');
-  if (cur && ![...sel.options].some(o => o.value === cur)) sel.append(new Option(cur + ' (missing)', cur));
+  if (cur && ![...sel.options].some(o => o.value === cur)) sel.append(new Option(short(cur) + ' (missing)', cur));
   sel.value = cur;
+  sel.title = cur || 'opm default';
 }
 
 function updateCommand(): void {
