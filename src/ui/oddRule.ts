@@ -156,7 +156,7 @@ async function openRule(trace: OddTrace, rule: Rule): Promise<void> {
   const sibling = own && normPath(dirOf(own) + source);
   if (sibling && exists(sibling)) { reveal(sibling, element, n); return; }
   if (!own) {
-    await notify('Defined in an ODD of opm', `<${element}> is handled by ${key} of ${source}, which comes with opm. This project has no ODD of its own to customize it in.`);
+    await notify('Defined in an ODD of opm', `<${element}> is handled by the ${key} inherited from ${source}. This project has no ODD of its own to customize it in.`);
     return;
   }
   await customize(own, element, source, n);
@@ -177,7 +177,7 @@ export async function customize(own: string, element: string, source: string, n?
     const go = await ask({
       title: 'Customize the rule?',
       name: `<${element}>`,
-      text: ` is handled by ${n ? `model #${n}` : 'a model'} of ${source}, which comes with opm and cannot be edited. Copy its elementSpec into ${base(own)} to change it there?`,
+      text: ` is handled by ${n ? `model #${n}` : 'a model'} inherited from ${source}. Copy its elementSpec into ${base(own)} to change it there?`,
       ok: 'Customize',
     });
     if (!go) return;
