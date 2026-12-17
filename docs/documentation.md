@@ -1,12 +1,12 @@
 # Documentation
 
-This page describes the parts of OPM Studio and what you can do with them. If you would rather learn by doing, start with the tutorial [Your first project](/tutorials/first-project) and come back here later.
+This page describes the parts of OPM Studio and explains what you can do with them. If you would rather learn by doing, start with the tutorial [Your first project](/tutorials/first-project) and come back here later.
 
 ## Open the app
 
 Go to [OPM Studio](https://studio.e-editiones.org/). The first visit downloads the processing environment, which can take a minute. Later visits load from the browser's cache and also work offline.
 
-OPM Studio counts a few anonymous usage events, such as a project being created or reopened, with [GoatCounter](https://www.goatcounter.com/). Nothing from your projects is sent, and no cookies are set. The numbers help us report to the bodies funding the project.
+OPM Studio counts a few anonymous usage events, such as a project being created or reopened, with [GoatCounter](https://www.goatcounter.com/). No content from your projects is sent anywhere, and no cookies are set. The numbers help us to gauge interest and apply for funding to keep the project maintained.
 
 ## Project page
 
@@ -14,26 +14,28 @@ The project page is where you create, open and import projects. It opens when no
 
 <img src="/screenshots/start.png" alt="The project page" width="640">
 
-On your first visit, a banner at the top offers a short tour of this page. The compass icon in the top bar runs it again at any time; inside a project it shows the editor window instead.
+On your first visit, a banner at the top offers a short tour of this page. The compass icon in the top bar runs it again at any time; inside a project it gives a tour of the editor window instead.
 
-**Open a project** lists the projects saved in this browser. **Open** reopens one, ✕ deletes it. **Import .zip file…** turns an exported project into a new one, and **Open project folder…** opens a project folder on disk (see [Directory synchronization](#directory-synchronization)). While a project is open, **Back to project** returns to it.
+**Open a project** lists the projects saved in your browser. **Open** reopens one, **✕** deletes it. **Import .zip file…** turns an exported project into a new one, and **Open project folder…** opens a project folder on disk (see [Directory synchronization](#directory-synchronization)). 
+<!--While a project is open, **Back to project** returns to it.-->
+<!--MT: how does it differ from Open? I think it's unnecessary. -->
 
 **Start a project** offers two ways to begin. Enter a name first if you like; otherwise one is chosen for you.
 
 - **Start from an example** creates a complete project with ODD, templates and sample documents. Click a card to open it.
 - **Create a new project** starts from scratch. Pick the **document type** (TEI, DocBook or JATS) and click **Create project**. The project gets a minimal sample document, the standard templates and an ODD which inherits the default rules for that document type.
 
-You can also tick one or more **profiles**. A profile adds a ready-made feature to the project, such as a register of the people and places a document mentions, links to the previous and next letter of a correspondence, a facsimile viewer or a search for the chunked site. **Readme** explains what each one does and what it expects of your documents. You can also add a profile later, by listing it under `profiles` in the `[project]` section of `opm.toml`.
+You can also select one or more **profiles**. A profile adds a ready-made feature to the project, such as a register of the people and places a document mentions, links to the previous and next letter of a correspondence, a facsimile viewer, or a search for the chunked site. **Readme** explains what each one does and what it expects of your documents. You can also add a profile later, by listing it under `profiles` in the `[project]` section of `opm.toml`.
 
-Projects are stored in the browser and saved as you type. Clearing the browser's site data removes them, so use **Export .zip** (the download arrow in the top bar) to keep a copy. The zip is an ordinary opm project: unzip and run it with the `opm` command-line tool, or bring it back with **Import .zip…**.
+Projects are stored in the browser and saved as you type. Clearing the browser's site data removes them, so use the download arrow in the top bar (**Export .zip**) to keep a copy on your disk. The zip is an ordinary OPM project: unzip and run it with the `opm` command-line tool, or bring it back into OPM Studio on any machine with **Import .zip…**.
 
-While a project is open, click its name in the top bar to switch to another project, to return to this page, or to link the project to a folder on disk.
+While a project is open, click the dropdown with its name in the top bar to switch to another project, to return to the project page, or to connect the project to a folder on disk.
 
 <img src="/screenshots/project-menu.png" alt="The project menu" width="520">
 
 ## Key folders and files
 
-Every transformation is based on at least three inputs:
+Every transformation is based on three principal inputs:
 
 1. one or more __XML sources__ in folder `data`
 2. an __ODD__, which defines the transformation rules (folder `odd`)
@@ -41,9 +43,9 @@ Every transformation is based on at least three inputs:
 
 Each of those may come with auxiliary files, e.g. CSS stylesheets or assets like images.
 
-To keep things simple, the folder structure in OPM Studio is fixed. Uploading a file will automatically sort it into the corresponding folder.
+To keep things simple, the folder structure in OPM Studio is fixed. Uploading a file will automatically sort it into suitable folder.
 
-A fourth file, `opm.toml`, ties everything together. It names the ODD to use, the template for each output format and a few other settings. OPM Studio changes it for you when you pick another template or make an uploaded ODD the project's ODD. `opm.toml` may also contain more complex configurations. Refer to the [opm documentation](https://opm.e-editiones.org/guide/configuration/) for the full list of options.
+A fourth file, `opm.toml`, ties everything together. It specifies the ODD to use, the template for each output format and a few other settings. OPM Studio adjusts it for you when you select a template or make an uploaded ODD the project's ODD. `opm.toml` may also contain more complex configurations. Refer to the [opm documentation](https://opm.e-editiones.org/guide/configuration/) for the full list of options.
 
 ## The editor window
 
@@ -51,7 +53,7 @@ The editor window has three parts: the files on the left, the editor in the midd
 
 ![The editor window: files, editor and the print output of the monograph example](/screenshots/workspace.png)
 
-Above the file list, the **Pipeline** box shows which files take part in the current transformation: the source document, the ODD and, for formats which use one, the template. Click an entry to open the file. The file list marks the same files with their role as well.
+Above the file list, the **Pipeline** box shows which files take part in the current transformation: the source document, the ODD, and, for formats which use it, the template. Click an entry to open the file. The file list marks the same files with their role as well.
 
 <img src="/screenshots/files.png" alt="The Pipeline box above the file list" width="248">
 
@@ -61,17 +63,19 @@ The arrows at the right end of the editor's and the output's toolbar enlarge tha
 
 ### Output formats
 
-Use the buttons at the top of the output pane to switch formats. Point at a button to see what it produces.
+Use the buttons at the top of the output pane to switch formats. Point at a button to see a short description of what it produces.
 
 - **web** shows a single HTML page.
-- **print** shows an HTML page laid out for printing, paged on screen with [Paged.js](https://pagedjs.org). **Print** opens the browser's print dialog.
+- **print** shows an HTML page laid out for printing, paged on screen with [Paged.js](https://pagedjs.org). 
 - **markdown** shows the Markdown text rendered as HTML.
 - **typst** compiles the output to PDF.
 - **epub** and **docx** cannot be previewed, so they offer a download instead.
 
-Where a format has a text form, **Rendered** and **HTML** (or **PDF** and **Typst**) switch between the preview and the code. The download button next to them saves the output, and the line at the bottom of the pane shows the `opm` command which produces the same result outside the browser.
+Where a format has a source form, **Rendered** and **HTML** (or **PDF**, **Typst**, or **Markdown**) switch between the preview and the source code. The download button next to them saves the output, and the line at the bottom of the pane shows the `opm` command which produces the same result outside the browser.
 
-The **website** format is based on **web**, but splits the output into an entire website of linked pages instead of a single one. How it splits is set under `[chunking]` in `opm.toml`. **Document** chunks just the open document, again after every edit. **Collection** chunks every XML file in the document's folder into one site, with an index page listing them. As this takes longer, a collection is only built on request: after editing, click **Rebuild** to bring it up to date. The download button saves the site as a zip.
+The **print** output has a **Print** button which opens the browser's print dialog.
+
+The **website** format is based on **web**, but splits the output into an entire website of linked pages instead of a single one. How it splits is set under `[chunking]` in `opm.toml`. **Document** chunks just the open document, again after every edit. **Collection** chunks every XML file in the document's folder into one site, with an index page listing them. As this takes longer, a collection is only built on request: after editing, click **Rebuild** to bring it up to date. The download button saves the entire generated site as a zip.
 
 ![The correspondence example chunked as a collection: an index page leading to every letter](/screenshots/chunk-collection.png)
 
@@ -79,7 +83,7 @@ For the formats which use a template, the **Template** menu below the format but
 
 ## Changing the ODD
 
-The ODD is where the rules live. It says, element by element, how the XML should be turned into output: whether a `<p>` becomes a paragraph, a `<head>` a heading, a `<note>` a footnote, and how each of them should look.
+The ODD is where the rules live. It says, element by element, how the XML should be turned into output: that a `<p>` becomes a paragraph, a `<head>` a heading, a `<note>` a footnote, and how each of them should look.
 
 Open the ODD by clicking it in the Pipeline box. OPM Studio shows it in a visual editor, so you do not have to write XML yourself. If you prefer to work with the XML directly, switch to **Source** at the top right of the editor; **Visual** takes you back. Both views edit the same file, and you can switch between them at any time.
 

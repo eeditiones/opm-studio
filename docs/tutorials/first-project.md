@@ -5,15 +5,15 @@ description: A step-by-step tutorial for turning an XML document into a web page
 
 # Your first project
 
-This tutorial shows how to turn an XML document into a web page, a PDF and an e-book, right in your browser. It takes about ten minutes. You do not need to install anything, and you do not need to know XSLT or any programming language: the rules for how each element should look are written in a document of their own, called an ODD.
+This tutorial shows how to turn an XML document into a web page, a PDF and an e-book, directly in your browser. It takes about ten minutes. You do not need to install anything, and you do not need to know any programming language: the rules for how each element should look are written in an XML document, called an ODD.
 
-The examples use TEI. OPM Studio works the same way for DocBook and JATS, and ships ready-made rules for all three; for any other XML format, you write the rules yourself.
+The examples use TEI. OPM Studio works the same way for DocBook and JATS, and provides ready-made rules for all three; for any other XML format, you write the rules yourself.
 
 By the end you will have:
 
-1. a small project with an XML document in it
+1. a small project with an XML document in it (in your browser, no documents leave it)
 2. an HTML version of that document
-3. your first change to the way the output looks
+3. your custom rule to change the way the output looks
 4. a copy of the project on your own computer
 
 ## Before you start
@@ -24,9 +24,9 @@ Open [OPM Studio](https://studio.e-editiones.org/). The very first visit downloa
 
 ## 1. Create a project
 
-A project is simply a folder which holds your XML documents, the ODD with your rendering rules, and the templates which frame the output. OPM Studio keeps it in your browser.
+A project is simply a folder which holds everything that is needed: your XML documents, the ODD with your rendering rules, and the templates which assemble the output. OPM Studio keeps it in your browser.
 
-On the project page, under **Start a project**, type `my-edition` into the field **Project name**. Further down, under **Create a new project**, make sure the **TEI** card is selected, and click **Create project**. Leave the profiles unticked for now.
+On the project page, under **Start a project**, type `my-edition` into the field **Project name**. Further down, under **Create a new project**, make sure the **TEI** card is selected, and click **Create project**. Leave the profiles unselected for now.
 
 <img src="/screenshots/start.png" alt="The project page of OPM Studio" width="640">
 
@@ -40,7 +40,7 @@ OPM Studio creates the project and opens it. On the left you see its files:
 | `opm.toml` | the project settings |
 | `extensions/` | a place for your own XPath functions, written in Python. You can ignore it for now. |
 
-If you have worked with the `opm` command-line tool before: this is exactly the folder `opm init my-edition --vocabulary tei` would create.
+If you have worked with the command-line `opm` tool before: this is exactly the folder `opm init my-edition --vocabulary tei` would create.
 
 ## 2. Look at the result
 
@@ -48,7 +48,7 @@ The sample document is already open in the middle, and the output pane on the ri
 
 ![The sample document in the editor, with its output on the right](/screenshots/sample.png)
 
-The buttons at the top of the output pane select the output format. Click **print** to see the same text laid out for printing, then **typst** to get a PDF. The first time you do this, OPM Studio downloads the PDF compiler, so give it a few seconds. Click **web** to come back.
+The buttons at the top of the output pane select the output format. Click **print** to see the same text laid out for printing, then **typst** to get a PDF. The first time you use *typst*, OPM Studio downloads the PDF compiler, so give it a moment. Click **web** to come back.
 
 ## 3. Edit the document
 
@@ -96,13 +96,13 @@ Let us look at what we wrote:
 - `model behaviour="inline"` says that a person name should run along with the surrounding text, rather than start a new block like a paragraph would.
 - `outputRendition` holds the styling, written in CSS.
 
-Now click **Visual** to switch back. On the left you see `persName`, the only element your ODD defines so far. On the right is the model you just wrote, shown as a card with all its fields. (If the card is closed, click its title to open it.) Scroll down to **Rendition CSS** and change the color, e.g. to `#1e5e5a`. The output follows along again.
+Now click **Visual** to switch back. On the left you see `persName`, the only element your ODD defines so far. On the right is the model you just wrote, shown as a card with all its fields (if the card is closed, click its title to open it). Scroll down to **Rendition CSS** and change the color, e.g. to `#1e5e5a`. The output will change to match again.
 
 ![The same rule in the visual editor](/screenshots/odd-visual.png)
 
  The visual editor and the XML are two views of the same file: use whichever you find more comfortable.
 
-This is the general pattern for all changes: find the element, decide on a *behaviour* (paragraph, heading, inline, note, link, …), and add styling where needed. The [TEI Publisher documentation](https://teipublisher.org/doc/documentation.xml?id=odd#odd) explains the available behaviours and includes a short tutorial on writing processing models.
+This is the general pattern for all changes: find the element, decide on a *behaviour* (paragraph, heading, inline, note, link, …), and add styling where needed. The [TEI Publisher documentation](https://teipublisher.org/doc/documentation.xml?id=odd#odd) explains the available behaviours and includes a short tutorial on writing processing models. It also has a section on best practice for CSS styling.
 
 ::: tip One set of rules for all formats
 Click **print** or **typst** again: the names are italic there as well. The same ODD is used for every output format, so your change to `persName` applies to all of them.
@@ -110,13 +110,13 @@ Click **print** or **typst** again: the names are italic there as well. The same
 
 ## 5. Add your own document
 
-Now try one of your own TEI files. Drag it from your computer onto the OPM Studio window. It is placed in the `data` folder and becomes the document being transformed. Most documents display reasonably well right away, since the default rules cover many of the common elements: divisions, headings, paragraphs, notes, lists, tables, figures, verse, drama, and many more.
+Now try one of your own TEI files. Drag it from your computer onto the OPM Studio window. It will be automatically placed in the `data` folder and become the document being shown. Most documents display reasonably well right away, since the default rules cover majority of the common elements: divisions, headings, paragraphs, notes, lists, tables, figures, verse, drama, and many more.
 
 To go back to the sample, click `sample.xml` in the file list.
 
 ## 6. Take it with you
 
-Your project is saved in the browser as you type. To keep a copy elsewhere, click **Export .zip**, the download arrow in the top bar. The zip contains an ordinary opm project, which you can bring back into OPM Studio later, share with a colleague, or run with the `opm` command-line tool.
+Your project is saved in the browser as you type. To keep a copy elsewhere, click the download arrow in the top bar (**Export .zip**). The zip contains an ordinary OPM project, which you can bring back into OPM Studio later, share with a colleague, or run with the `opm` command-line tool.
 
 To save the output itself, use the download button above the output. For **epub** and **docx**, which cannot be previewed in the browser, this is the only option, so click one of them now and open the result in your e-book reader or word processor.
 
@@ -124,6 +124,6 @@ The line at the bottom of the output pane shows the `opm` command which produces
 
 ## Next steps
 
-- Open one of the examples on the project page to see what a finished project looks like, and try the **chunk** format to turn a long document, or a whole folder of them, into a website of linked pages.
-- Create another project with a profile ticked, such as **registers**, to see what ready-made features can add.
+- Open one of the examples on the project page to see what a finished project looks like, and try the **chunk** format to turn a long document, or a whole collection of them, into a website of linked pages.
+- Create another project, selecting a profile, such as **registers**, to see what ready-made features can add.
 - Read the [documentation](/documentation) for everything else OPM Studio can do, from uploading files to keeping a project in sync with a folder on your disk.
