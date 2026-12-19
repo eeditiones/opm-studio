@@ -21,6 +21,7 @@ import type { CmField } from "./codemirror.ts";
 import { ModelOpenState, modelPathKey } from "./model-open-state.ts";
 import { validateTemplateXml, validateXmlFragment } from "../../odd/templateValidation.ts";
 import { XML_COMMANDS, keyLabel } from "../xmlCommands.ts";
+import { xpathProblem } from "../../runtime/opm.ts";
 
 const CUSTOM = "__custom__";
 
@@ -218,8 +219,10 @@ export class ModelCard extends LitElement {
 
         ${this.descField(m)}
 
-        ${this.gated(allow.predicate, !!m.predicate, () => html`
-          <div class="field">
+        ${this.gated(allow.predicate, !!m.predicate, () => {
+          const check = this.xpathCheck(m, m.predicate);
+          return html`
+          <div class="field ${check.cls}" @focusin=${() => this.editingXPath.add(m)} @focusout=${() => this.leftXPath(m)}>
             <span>Predicate</span>
             <cm-field
               language="xquery"
@@ -229,8 +232,10 @@ export class ModelCard extends LitElement {
                 this.changed();
               }}
             ></cm-field>
+            ${check.message}
           </div>
-        `)}
+        `;
+        })}
 
         ${allow.behaviour ? this.behaviourField() : nothing}
 
@@ -388,10 +393,12 @@ export class ModelCard extends LitElement {
           >${ADD}</button>
         </div>
         ${m.params.map(
-          (p, i) => html`
+          (p, i) => {
+            const check = this.xpathCheck(p, p.value);
+            return html`
             <div class="row param">
               ${this.text("Name", p.name, (v) => (p.name = v), "name")}
-              <label class="field value">
+              <label class="field value ${check.cls}" @focusin=${() => this.editingXPath.add(p)} @focusout=${() => this.leftXPath(p)}>
                 <span>Value</span>
                 <cm-field
                   language="xquery"
@@ -401,6 +408,7 @@ export class ModelCard extends LitElement {
                     this.changed();
                   }}
                 ></cm-field>
+                ${check.message}
               </label>
               <label class="inline">
                 <input
@@ -421,10 +429,39 @@ export class ModelCard extends LitElement {
                 }}
               >${TRASH}</button>
             </div>
-          `
+          `;
+          }
         )}
       </div>
     `;
+  }
+
+  /** Predicates (keyed by their model) and params whose field has focus: their check waits until the user leaves it. */
+  private editingXPath = new WeakSet<object>();
+
+  private leftXPath(key: object): void {
+    this.editingXPath.delete(key);
+    this.requestUpdate();
+  }
+
+  /**
+   * opm's own judgment of a predicate or parameter value, once the user has left the field:
+   * an error for what is not XPath at all, a warning for TEI Publisher's eXist idioms, which
+   * opm skips but a shared ODD may use on purpose.
+   */
+  private xpathCheck(key: object, expr: string | undefined): { cls: string; message: TemplateResult | typeof nothing } {
+    const problem = this.editingXPath.has(key) ? "" : xpathProblem(expr ?? "");
+    if (!problem) return { cls: "", message: nothing };
+    if (/^(eXist function|XQuery )/.test(problem)) {
+      return {
+        cls: "compat",
+        message: html`<div class="field-warn">Works only in TEI Publisher (${problem}); opm skips it.</div>`,
+      };
+    }
+    return {
+      cls: "invalid",
+      message: html`<div class="field-error" role="alert">Invalid XPath: ${problem.replace(/^not XPath 3\.1: /, "")}. opm skips it.</div>`,
+    };
   }
 
   /** Renditions whose CSS field has focus: their errors wait until the user leaves it. */

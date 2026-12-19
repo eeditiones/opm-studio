@@ -42,7 +42,8 @@ export async function createRuntime(progress: RuntimeProgress = () => {}): Promi
     report();
     await runtime.loadPackage(['micropip', 'lxml', 'pygments', 'platformdirs']);
     // relative to this script's bundle in dist/, so it resolves the same from the page and the worker
-    runtime.FS.writeFile('/tmp/' + WHEEL, new Uint8Array(await (await fetch(new URL(WHEEL, import.meta.url))).arrayBuffer()));
+    // a rebuilt wheel keeps its name: ask the server whether it changed rather than trust the HTTP cache
+    runtime.FS.writeFile('/tmp/' + WHEEL, new Uint8Array(await (await fetch(new URL(WHEEL, import.meta.url), { cache: 'no-cache' })).arrayBuffer()));
     step = 'Installing opm…';
     stepPct = 85;
     report();
