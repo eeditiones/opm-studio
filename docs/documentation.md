@@ -1,6 +1,6 @@
 # Documentation
 
-This page describes the parts of OPM Studio and explains what you can do with them. If you would rather learn by doing, start with the tutorial [Your first project](/tutorials/first-project) and come back here later.
+This page describes the parts of OPM Studio – and explains what you can do with them. If you would rather learn by doing, start with the [Your first project](/tutorials/first-project) tutorial, and come back here later.
 
 ## Open the app
 
@@ -16,20 +16,20 @@ The project page is where you create, open and import projects. It opens when no
 
 On your first visit, a banner at the top offers a short tour of this page. The compass icon in the top bar runs it again at any time; inside a project it gives a tour of the editor window instead.
 
-**Open a project** lists the projects saved in your browser. **Open** reopens one, **✕** deletes it. **Import .zip file…** turns an exported project into a new one, and **Open project folder…** opens a project folder on disk (see [Directory synchronization](#directory-synchronization)). 
+**Open a project** lists the projects saved in your browser. **Open** reopens one, **✕** deletes it. **Import .zip file…** allows you to import a project (your previous export, or a project received from someone else), and **Open project folder…** opens a project folder on disk (see [Directory synchronization](#directory-synchronization)). 
 <!--While a project is open, **Back to project** returns to it.-->
 <!--MT: how does it differ from Open? I think it's unnecessary. -->
 
-**Start a project** offers two ways to begin. Enter a name first if you like; otherwise one is chosen for you.
+**Start a project** offers two ways to begin. Enter a name if you'd like to pick your own; otherwise one is chosen for you.
 
 - **Start from an example** creates a complete project with ODD, templates and sample documents. Click a card to open it.
-- **Create a new project** starts from scratch. Pick the **document type** (TEI, DocBook or JATS) and click **Create project**. The project gets a minimal sample document, the standard templates and an ODD which inherits the default rules for that document type.
+- **Create a new project** starts from scratch. Pick the **document type** (TEI, DocBook or JATS) and click **Create project**. The project will be set with a minimal sample document, the standard templates and an ODD which inherits the default rules for that document type.
 
-You can also select one or more **profiles**. A profile adds a ready-made feature to the project, such as a register of the people and places a document mentions, links to the previous and next letter of a correspondence, a facsimile viewer, or a search for the chunked site. **Readme** explains what each one does and what it expects of your documents. You can also add a profile later, by listing it under `profiles` in the `[project]` section of `opm.toml`.
+You can also select one or more **profiles**. A profile adds a ready-made feature to the project, such as a register of the people and places a document mentions, links to the previous and next letter of a correspondence, a facsimile viewer, or a search for the static site. **Readme** explains what each one does and what it expects of your documents. You can also manually enable a profile later, by listing it under `profiles` in the `[project]` section of `opm.toml`.
 
-Projects are stored in the browser and saved as you type. Clearing the browser's site data removes them, so use the download arrow in the top bar (**Export .zip**) to keep a copy on your disk. The zip is an ordinary OPM project: unzip and run it with the `opm` command-line tool, or bring it back into OPM Studio on any machine with **Import .zip…**.
+Projects are **stored in the browser** and saved as you type. Clearing the browser's data removes them, so use the download arrow in the top bar (**Export .zip**) to keep a copy on your disk. The zip is an ordinary OPM project: unzip and run it with the `opm` command-line tool, or bring it back into OPM Studio on any machine with **Import .zip…**.
 
-While a project is open, click the dropdown with its name in the top bar to switch to another project, to return to the project page, or to connect the project to a folder on disk.
+While a project is open, click the dropdown with its name in the top bar to switch to another project, to return to the *Project* page, or to connect the project to a folder on disk.
 
 <img src="/screenshots/project-menu.png" alt="The project menu" width="520">
 
@@ -45,21 +45,21 @@ Each of those may come with auxiliary files, e.g. CSS stylesheets or assets like
 
 To keep things simple, the folder structure in OPM Studio is fixed. Uploading a file will automatically sort it into suitable folder.
 
-A fourth file, `opm.toml`, ties everything together. It specifies the ODD to use, the template for each output format and a few other settings. OPM Studio adjusts it for you when you select a template or make an uploaded ODD the project's ODD. `opm.toml` may also contain more complex configurations. Refer to the [opm documentation](https://opm.e-editiones.org/guide/configuration/) for the full list of options.
+A fourth file, `opm.toml`, ties everything together. It specifies the ODD to use, the template for each output format and a few other settings. OPM Studio adjusts it for you – every time you select a template or make an uploaded ODD the project's ODD. `opm.toml` may also contain more complex configurations. Refer to the [opm documentation](https://opm.e-editiones.org/guide/configuration/) for the full list of options.
 
 ## The editor window
 
-The editor window has three parts: the files on the left, the editor in the middle and the output on the right. The output pane shows the open XML document transformed with the project's ODD.
+The editor window has three parts: the file listing on the left, the editor in the middle and the output on the right. The output pane shows the open XML document transformed with the project's ODD.
 
 ![The editor window: files, editor and the print output of the monograph example](/screenshots/workspace.png)
 
-Above the file list, the **Pipeline** box shows which files take part in the current transformation: the source document, the ODD, and, for formats which use it, the template. Click an entry to open the file. The file list marks the same files with their role as well.
+Above the list of files, the **Pipeline** box shows which files take part in the current transformation: the source document, the ODD, and, the template (for formats which use them). Click an entry to open the file. The file's location in the list is synchronously highlighted, with their role marked as well.
 
 <img src="/screenshots/files.png" alt="The Pipeline box above the file list" width="248">
 
-Clicking an XML file in the `data` folder opens it and also makes it the document being transformed. There is no need to save: the output is refreshed a moment after you stop typing.
+Clicking a file in the `data` folder opens it for editing in the main pane. For XML files it also makes it the document being transformed. There is no need to save: the output is refreshed a moment after you stop typing.
 
-The arrows at the right end of the editor's and the output's toolbar enlarge that pane to the whole window; click again to go back. Drag the border between editor and output to change their widths, or double-click it to reset them.
+The arrows at the right end of the editor's and the output's toolbar expand that pane to the whole window; click again to go back. Drag the border between editor and output to change their widths, or double-click it to reset them.
 
 ### Output formats
 
@@ -71,7 +71,7 @@ Use the buttons at the top of the output pane to switch formats. Point at a butt
 - **typst** compiles the output to PDF.
 - **epub** and **docx** cannot be previewed, so they offer a download instead.
 
-Where a format has a source form, **Rendered** and **HTML** (or **PDF**, **Typst**, or **Markdown**) switch between the preview and the source code. The download button next to them saves the output, and the line at the bottom of the pane shows the `opm` command which produces the same result outside the browser.
+Where a format has a source form, **Rendered** and **HTML** (or **PDF**, **Typst**, and **Markdown**) buttons switch between the preview and the source code. The download button next to them saves the output to your filesystem, and the line at the bottom of the pane shows the equivalent `opm` command which produces the same result on the command line, outside the browser.
 
 The **print** output has a **Print** button which opens the browser's print dialog.
 
@@ -79,30 +79,31 @@ The **website** format is based on **web**, but splits the output into an entire
 
 ![The correspondence example chunked as a collection: an index page leading to every letter](/screenshots/chunk-collection.png)
 
-For the formats which use a template, the **Template** menu below the format buttons lets you choose another one from the `templates` folder.
+For the formats which use a template, the **Template** dropdown in the toolbar below the output buttons lets you switch to another one available from the `templates` folder.
 
 ## Changing the ODD
 
-The ODD is where the rules live. It says, element by element, how the XML should be turned into output: that a `<p>` becomes a paragraph, a `<head>` a heading, a `<note>` a footnote, and how each of them should look.
+The ODD is where the transformation rules live. It says, element by element, how the XML should be turned into output: that a `<p>` becomes a paragraph, a `<head>` a heading, a `<note>` a footnote, and (indirectly) how each of them should look.
 
 Open the ODD by clicking it in the Pipeline box. OPM Studio shows it in a visual editor, so you do not have to write XML yourself. If you prefer to work with the XML directly, switch to **Source** at the top right of the editor; **Visual** takes you back. Both views edit the same file, and you can switch between them at any time.
 
-On the left of the visual editor is the list of elements your ODD defines rules for. A new project starts with an empty list, because its ODD inherits all rules from one of the default ODDs shipped with opm. You only need to add the elements whose output you want to change. Type the name of an element into the **Add element…** field and press Enter. If the default ODD already has rules for that element, they are copied over, so you can adapt them rather than start from nothing. Use the **Filter** field to find an element in a long list.
+On the left of the visual editor is the list of elements your ODD defines rules for. A new project starts with an empty list, because its ODD inherits all rules from one of the default ODDs shipped with opm. You only need to add the elements whose output you want to change. Type the name of an element into the **Add element…** field and press Enter. If the default ODD already has rules for that element, they are copied over, so you can adapt them rather than start from zero. Use the **Filter** field to find an element in a long list.
 
 ![The visual ODD editor](/screenshots/odd-visual.png)
 
 Selecting an element shows its rules on the right. In ODD terms these are called *models*. Each model has a **behaviour**, which says what kind of thing the element becomes: a `paragraph`, a `heading`, an `inline` piece of text, a `note`, a `link`, a `list` and so on. A model may also have:
 
-- a **predicate**, an XPath expression which limits the model to some occurrences of the element, e.g. `@rend='italic'`
-- an **output**, which limits it to one output format, e.g. `print` or `web`
-- **parameters**, which pass content or values to the behaviour
-- **renditions**, which hold the styling, written in CSS
+- a **predicate**, an XPath expression which limits the model to occurrences of the element, matching a certain condition, e.g. `@rend='italic'`
+- an **output**, which limits it to a specific output format, e.g. `print` or `web`
+- a **cssClass**, which set a CSS class on the output, to style it from an external CSS file (preferred styling method)
+- **renditions**, which hold the CSS styling directives, written directly in the ODD
+- **parameters**, which set content or parameter values specific to the behaviour
 
-When an element has several models, the first one whose predicate matches wins. Drag the cards to change their order. The model marked **default** is the one that applies to the current output format whenever no model above it matches.
+When an element has several models, they are evaluated from the top, and the first one whose predicate matches wins. Drag the cards to change their order. The model marked **default** is the one that applies to the current output format whenever no model above it matches.
 
-The mode of an element (shown next to its name) controls how your rules combine with the inherited ones. **change** replaces the inherited rules for this element, while **add** defines rules for an element the default ODD does not cover yet.
+The mode of an element (shown next to its name) controls how your ODD combines with the inheritance chain. **change** replaces all the inherited rules for this element, while **add** defines rules for an element the default ODD does not cover yet.
 
-As with the XML, your changes show up in the output a moment after you make them. The book icon above the editor builds a small website documenting the ODD, which opens in the output pane. In the source view, a second button next to it tidies the indentation of the ODD.
+As with the XML, your changes show up in the output a moment after you make them. The **book** icon above the editor builds a small website documenting the ODD, which opens in the output pane. In the source view, a **format** button next to it tidies the indentation of the ODD.
 
 For a first hands-on, continue with the [tutorial](/tutorials/first-project). To learn more about the ODD specification and extensions implemented by `OPM`, refer to the following sources:
 
@@ -144,7 +145,7 @@ Five commands help with markup. They are available from the editor's context men
 | Remove the tags of the element around the cursor, keeping its content | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> | <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>X</kbd> |
 | Comment the selected lines out, or in again (also in CSS and TOML) | <kbd>Ctrl</kbd>+<kbd>/</kbd>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>7</kbd> on German keyboards | <kbd>⌘</kbd>+<kbd>/</kbd>, or <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>7</kbd> on German keyboards |
 
-The preferences (the sliders icon in the top bar) set the editor's font and size, how many spaces one indentation step takes (4 unless you change it), and whether long lines wrap. They are kept in your browser.
+The preferences (the sliders icon in the top bar) set the editor's font and size, how many spaces one indentation step takes (4 unless you change it), and whether long lines wrap. Preference settings are kept in your browser.
 
 **Split element** ends the element at the cursor and starts another of the same name, with the same attributes except `xml:id`, which must stay unique. Use it to break a paragraph in two, for example.
 
@@ -152,17 +153,17 @@ The preferences (the sliders icon in the top bar) set the editor's font and size
 
 ## Editing opm.toml
 
-`opm.toml` is checked and completed too, against the list of settings `opm` understands. Misspelled or unknown settings are flagged as warnings, with a suggestion where one is close (*Did you mean "odd"?*). Values of the wrong kind, such as text where a number belongs, are errors. If `opm.toml` cannot be read at all, for example because a quote is missing, the transformation stops and the output pane says where the problem is.
+`opm.toml` is checked and completed too, against the list of settings `opm` understands. Misspelled or unknown settings are flagged as warnings, with a suggestion where one is close (*Did you mean "odd"?*). Values of the wrong kind, such as text where a number is expected, are errors. If `opm.toml` cannot be read at all, for example because a quote is missing, the transformation stops and the output pane says where the problem is.
 
 ![Completing a setting in opm.toml, with its description](/screenshots/opm-toml.png)
 
-Start typing a setting and the editor offers the ones the current section may hold, with a short description of each; after `[` it offers section names, and after `=` the allowed values. Point at a setting or section name to see what it does and what its default is. The [opm documentation](https://opm.e-editiones.org/guide/configuration/) has the full list.
+Start typing and the editor offers suggestions for what the current section may hold, with a short description of each; after `[` it offers section names, and after `=` the allowed values. Point at a setting or section name to see what it does and what its default is. The [opm documentation](https://opm.e-editiones.org/guide/configuration/) has the full list.
 
 ## Autocompletion and validation
 
 While you edit an XML document, the editor checks it against its schema and suggests what may come next.
 
-**Autocompletion.** Type `<` and the editor offers the elements allowed at that point, in document order: right after `<TEI>`, only `<teiHeader>`. Inside a start tag it offers the attributes not yet written, and inside an attribute value the values the schema lists. Each comes with a short description where the schema has one. Between tags, press <kbd>Ctrl</kbd>+<kbd>Space</kbd> (on a Mac, <kbd>Option</kbd>+<kbd>I</kbd> works too) to insert a whole element.
+**Autocompletion.** Type `<` and the editor suggests the elements allowed at that point, in document order: right after `<TEI>`, only `<teiHeader>`. Inside a start tag it offers the attributes not yet set, and inside an attribute value the values the schema lists. Each comes with a short description where the schema has one. Between tags, press <kbd>Ctrl</kbd>+<kbd>Space</kbd> (on a Mac, <kbd>Option</kbd>+<kbd>I</kbd> works too) to insert a whole element.
 
 **Validation.** After a short pause in typing, problems are underlined, marked with a dot beside the line number, and explained when you point at them, for example *`<div>` is not allowed here* or *"maybe" is not a valid value for @cert*. The badge above the editor sums up the result: **Valid**, or the number of errors. Click it to jump to the next problem.
 
