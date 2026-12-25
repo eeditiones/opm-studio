@@ -230,10 +230,7 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .outbar select { height: 28px; max-width: 160px; padding: 0 8px; }
 .warn { margin: 10px 14px 0; padding: 8px 12px; border: 1px solid var(--warn-line); border-radius: 7px; background: var(--warn-bg); color: var(--warn-fg); font-size: 12.5px; line-height: 1.45; flex: none; }
 .warn[hidden] { display: none; }
-.xpath ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 9.5em; overflow-y: auto; }
-.xpath code { font: 500 12px var(--mono); overflow-wrap: anywhere; }
-.xpath .meta { margin-left: 6px; opacity: .8; }
-.xpath button.link { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.hints ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 9.5em; overflow-y: auto; }
 #note { margin: 10px 14px 0; padding: 8px 12px; border-radius: 7px; background: var(--panel); color: var(--muted); font-size: 12.5px; line-height: 1.45; flex: none; }
 #note[hidden] { display: none; }
 #note code { font-family: var(--mono); font-size: 12px; color: var(--fg); }
@@ -419,102 +416,19 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .context-menu button .nm { font-family: var(--sans); }
 .menu hr { border: 0; border-top: 1px solid var(--line-2); margin: 4px 2px; }
 
-/* ODD visual editor (src/ui/odd), after ODDity's form; layout per design 4b */
-odd-editor { flex: 1; min-height: 0; display: grid; grid-template-columns: 188px minmax(0, 1fr); background: var(--panel); }
-odd-editor[hidden] { display: none; }
-odd-editor button { font: inherit; color: inherit; }
-odd-editor input[type=text], odd-editor input[type=search], odd-editor select, odd-editor textarea { font: var(--odd-size, 12.5px) var(--sans); height: calc(var(--odd-size, 12.5px) + 17.5px); padding: 0 8px; border: 1px solid var(--btn-line); border-radius: 6px; background: var(--panel); color: var(--fg); min-width: 0; }
-odd-editor input:focus, odd-editor select:focus, odd-editor textarea:focus { outline: none; border-color: var(--accent); }
-odd-editor textarea { height: auto; padding: 6px 8px; font-family: var(--mono); resize: vertical; width: 100%; }
-odd-editor .spacer { flex: 1; }
-odd-editor .odd-side { min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 6px 6px; border-right: 1px solid var(--line-2); background: var(--bg); overflow: hidden; }
-odd-editor .odd-meta { display: flex; flex-direction: column; gap: 1px; padding: 0 6px 4px; min-width: 0; }
-odd-editor .odd-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-odd-editor .odd-source { font: 11.5px var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-odd-editor .odd-add { display: flex; gap: 2px; align-items: center; }
-odd-editor .odd-add input { flex: 1; height: 28px; font-family: var(--mono); font-size: 12px; }
-odd-editor .odd-add-error { color: var(--err); font-size: 11.5px; padding: 0 6px; }
-odd-editor .cap { padding: 8px 6px 0; }
-odd-editor .odd-filter { height: 26px !important; font-size: 12px !important; }
-odd-editor .spec-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 1px; }
-odd-editor .spec-item { flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 7px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; text-align: left; }
-odd-editor .spec-item:hover { background: var(--hover); }
-odd-editor .spec-item .ident { flex: 1; min-width: 0; font: 500 12.5px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-odd-editor .mode-badge { font: 600 9.5px var(--sans); border-radius: 999px; padding: 1px 6px; background: var(--accent-soft); color: var(--accent); }
-odd-editor .mode-badge.add { background: var(--warn-bg); color: var(--attr); }
-odd-editor .mode-badge.delete { background: var(--warn-bg); color: var(--str); }
-odd-editor .mode-badge.replace { background: var(--hover); color: var(--fg); }
-odd-editor .spec-item.active { background: var(--accent); color: var(--accent-fg); }
-odd-editor .spec-item.active .mode-badge { background: rgba(255, 255, 255, .22); color: var(--accent-fg); }
-odd-editor .odd-main { min-height: 0; overflow: auto; padding: 14px 16px 40px; }
-.odd-error { grid-column: 1 / -1; align-self: start; margin: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--warn-line); border-radius: 7px; background: var(--warn-bg); color: var(--warn-fg); font-size: 12.5px; line-height: 1.45; }
-.odd-error span { flex: 1; }
-odd-editor .empty-main, odd-editor .empty-models { color: var(--faint); padding: 8px 0; }
-
-/* the selected elementSpec */
-odd-editor .spec-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 10px; }
-odd-editor .spec-head .ident { font: 600 15px var(--mono) !important; width: 180px; }
-odd-editor .spec-head .mode { display: flex; align-items: center; gap: 6px; font: 600 10.5px var(--sans); letter-spacing: .07em; color: var(--muted); }
-odd-editor .spec-actions { display: flex; align-items: center; gap: 8px; }
-odd-editor .spec-actions > button:not(.icon) { height: 28px; padding: 0 9px; border: 1px solid var(--btn-line); border-radius: 6px; background: var(--panel); font-size: 12px; font-weight: 500; cursor: pointer; }
-odd-editor .spec-actions > button:not(.icon):hover { border-color: var(--accent); color: var(--accent); }
-odd-editor button.icon { width: 26px; height: 26px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; flex: none; }
-odd-editor button.icon:hover { background: var(--hover); color: var(--fg); }
-odd-editor button.icon.danger:hover { color: var(--err); }
-odd-editor .warn, odd-editor .note { margin: 0 0 10px; padding: 8px 10px; border-radius: 7px; font-size: 12.5px; line-height: 1.45; }
-odd-editor .warn { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); }
-odd-editor .note { border: 1px solid var(--line); color: var(--muted); }
-odd-editor .note code { color: var(--fg); font-family: var(--mono); }
-odd-editor .spec-desc { margin-bottom: 10px; }
-
-/* model cards */
-odd-editor .models { display: flex; flex-direction: column; gap: 8px; }
-odd-editor model-card { display: block; }
-odd-editor .model { border: 1px solid var(--line); border-radius: 7px; background: var(--panel); min-width: 0; }
-odd-editor .model.flash { animation: model-flash 1.6s ease-out; }
-@keyframes model-flash { 0%, 30% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 2px transparent; } }
-odd-editor .model-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; min-height: 38px; cursor: pointer; min-width: 0; }
-odd-editor .model.open > .model-head { border-bottom: 1px solid var(--line-2); background: var(--panel-2); border-radius: 7px 7px 0 0; }
-odd-editor .grip { color: var(--faint); cursor: grab; user-select: none; font-size: 13px; }
-odd-editor .grip:active { cursor: grabbing; }
-odd-editor model-card.dragging { opacity: 0.4; }
-odd-editor .twisty { width: 10px; font-size: 9px; color: var(--faint); }
-odd-editor .model-title { font: 600 12.5px var(--sans); white-space: nowrap; }
-odd-editor .model-title .beh { font: 500 12px var(--mono); color: var(--str); }
-odd-editor .model-head .tag { font: 600 10px var(--sans); color: var(--accent-fg); background: var(--accent); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
-odd-editor .model-head .pred { font: 11.5px var(--mono); color: var(--str); background: var(--warn-bg); border-radius: 3px; padding: 1px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-odd-editor .fires { display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--ok); white-space: nowrap; }
-odd-editor .fires::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
-odd-editor .model-tools { display: flex; gap: 1px; }
-odd-editor .model.elsewhere > .model-head { opacity: .5; }
-odd-editor model-card.drop-before { box-shadow: 0 -2px 0 0 var(--accent); }
-odd-editor model-card.drop-after { box-shadow: 0 2px 0 0 var(--accent); }
-odd-editor .nested.drop-into { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 6px; }
-odd-editor .model-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-odd-editor .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; height: auto; padding: 0; border-radius: 0; cursor: auto; }
-odd-editor .row:hover { background: none; }
-odd-editor .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-odd-editor .field > span { font: 600 10.5px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-odd-editor .field.grow { flex: 3; }
-odd-editor .field.scope { flex: 0 1 110px; }
-odd-editor .field.name { flex: 0 1 120px; }
-odd-editor .field.invalid cm-field { outline: 1px solid var(--err); border-radius: 6px; }
-odd-editor .field-error { color: var(--err); font-size: 11.5px; line-height: 1.3; }
-odd-editor .field.compat cm-field { outline: 1px solid var(--warn-line); border-radius: 6px; }
-odd-editor .field-warn { color: var(--warn-fg); font-size: 11.5px; line-height: 1.3; }
-odd-editor .inline { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 12px; color: var(--muted); }
-odd-editor .src-rend { margin-left: auto; height: 30px; }
-odd-editor cm-field { display: block; }
-odd-editor cm-field .cm-editor { max-height: 280px; }
-odd-editor .spec-desc cm-field .cm-host { min-height: 3.2em; }
-odd-editor .tmpl-tools { margin-left: 8px; text-transform: none; letter-spacing: 0; }
-odd-editor .tmpl-tools button { height: 20px; padding: 0 5px; border: 1px solid var(--btn-line); border-radius: 4px; background: var(--panel); font: 11px var(--mono); cursor: pointer; }
-odd-editor .section { border-top: 1px dashed var(--line); padding-top: 10px; }
-odd-editor .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font: 600 10.5px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-odd-editor .param, odd-editor .rendition { align-items: flex-start; }
-odd-editor .param > .inline, odd-editor .param > button, odd-editor .rendition > button { margin-top: 20px; }
-odd-editor .schema-violation { border-left: 2px solid var(--amber); padding-left: 6px; }
-odd-editor .nested model-card { margin-top: 6px; }
+/* ODD form editor from @teipublisher/odd-editor (dist/odd-editor.css): give it the app's colours and fonts */
+oddity-editor, .oddity-menu {
+  --oddity-bg: var(--bg); --oddity-panel: var(--panel); --oddity-panel-2: var(--panel-2); --oddity-fg: var(--fg);
+  --oddity-muted: var(--muted); --oddity-faint: var(--faint);
+  --oddity-line: var(--line); --oddity-line-2: var(--line-2); --oddity-btn-line: var(--btn-line); --oddity-hover: var(--hover);
+  --oddity-accent: var(--accent); --oddity-accent-fg: var(--accent-fg); --oddity-accent-soft: var(--accent-soft);
+  --oddity-warn-bg: var(--warn-bg); --oddity-warn-line: var(--warn-line); --oddity-warn-fg: var(--warn-fg);
+  --oddity-ok: var(--ok); --oddity-err: var(--err); --oddity-amber: var(--amber);
+  --oddity-tag: var(--tag); --oddity-attr: var(--attr); --oddity-str: var(--str);
+  --oddity-mono: var(--mono); --oddity-sans: var(--sans);
+}
+oddity-editor { --oddity-size: 12.5px; }
+oddity-editor[hidden] { display: none; }
 
 /* guided tour (driver.js) */
 .driver-popover.opm-tour { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.25); font-family: var(--sans); max-width: 320px; }

@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "description": "OPM Studio: transform XML with the Open Processing Model, entirely in the browser",
   "scripts": {
-    "build": "esbuild app=src/main.ts docworker=src/runtime/docworker.ts validator=src/runtime/validator.ts --bundle --format=esm --target=es2022 --loader:.py=text --outdir=dist --minify --sourcemap",
-    "dev": "esbuild app=src/main.ts docworker=src/runtime/docworker.ts validator=src/runtime/validator.ts --bundle --format=esm --target=es2022 --loader:.py=text --outdir=dist --sourcemap --watch --servedir=.",
+    "build": "esbuild app=src/main.ts odd-editor=@teipublisher/odd-editor/style.css docworker=src/runtime/docworker.ts validator=src/runtime/validator.ts --bundle --format=esm --target=es2022 --loader:.py=text --outdir=dist --minify --sourcemap",
+    "dev": "esbuild app=src/main.ts odd-editor=@teipublisher/odd-editor/style.css docworker=src/runtime/docworker.ts validator=src/runtime/validator.ts --bundle --format=esm --target=es2022 --loader:.py=text --outdir=dist --sourcemap --watch --servedir=.",
     "check": "tsc --noEmit && tsc --noEmit -p tests",
     "test": "node --test 'tests/unit/*.test.ts' && node tests/node/modes.mjs",
-    "schemas": "node -e \"require('fs').cpSync('node_modules/@teipublisher/oddity-language-server/schema', 'dist/schema', { recursive: true })\"",
-    "prebuild": "npm run schemas",
-    "predev": "npm run schemas"
+    "assets": "node -e \"const fs = require('fs'); fs.cpSync('node_modules/@teipublisher/oddity-language-server/schema', 'dist/schema', { recursive: true }); fs.cpSync('node_modules/@teipublisher/odd-editor/dist/tei-index.json', 'dist/tei-index.json')\"",
+    "prebuild": "npm run assets",
+    "predev": "npm run assets"
   },
   "keywords": [],
   "author": "",
@@ -27,6 +27,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
     "@lezer/highlight": "^1.2.5",
+    "@teipublisher/odd-editor": "^0.2.3",
     "@teipublisher/oddity-language-server": "^0.2.0",
     "@xml-tools/ast": "^5.0.5",
     "@xml-tools/parser": "^1.0.11",

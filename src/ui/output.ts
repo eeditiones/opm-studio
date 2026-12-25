@@ -5,7 +5,7 @@ import { base, config, exists, oddPath, projectFiles, readText, snapshot, writeF
 import { vocabularyOf } from '../project/pipeline.ts';
 import { setToml, tomlString, unsetToml } from '@teipublisher/oddity-language-server/edit';
 import { isText, toZip } from '../project/zip.ts';
-import { chunk, convert, pageSite, ready, xpathIssues, type XPathIssue } from '../runtime/opm.ts';
+import { chunk, convert, pageSite, ready, configHints } from '../runtime/opm.ts';
 import { chunkCollection, documentOdd } from '../runtime/docs.ts';
 import { excerpt, reportError } from '../runtime/errorReport.ts';
 import { py } from '../runtime/pyodide.ts';
@@ -64,7 +64,7 @@ async function run(): Promise<void> {
     last = { mode: state.mode, name: base(state.xml), result: state.mode === 'chunk' ? await chunkSite() : convert(state.dir, state.xml, state.mode) };
     // a preview still loading (PDF, paged print) reports its own status when done
     if (!showResult(last)) setStatus('Up to date · ' + Math.round(performance.now() - t) + ' ms');
-    showIssues(xpathIssues());
+    showHints(configHints());
   } catch (err) {
     last = null; hideDownload();
     showError(String(err), 'The transformation failed');
@@ -227,38 +227,19 @@ async function runDocs(): Promise<void> {
 // ── result ────────────────────────────────────────────────────────────────
 export function clearOut(): void {
   seq++;
-  $('xpath').hidden = true;
+  $('hints').hidden = true;
   for (const c of [...$('out').children]) if (c.id !== 'bar') c.remove();
   $('out').classList.remove('stage');
 }
-const ISSUES_SHOWN = 5;
-/** List the XPath expressions opm skipped or that failed: the output is still shown, but lacks what they would have given. */
-function showIssues(issues: XPathIssue[]): void {
-  const box = $('xpath');
+/** Say what the project configuration lacks: the output is still shown, but without what it would have given. */
+function showHints(hints: string[]): void {
+  const box = $('hints');
   box.replaceChildren();
-  box.hidden = !issues.length;
-  if (!issues.length) return;
-  const exprs = issues.filter(i => i.kind !== 'hint').length;
-  box.append(el('strong', { textContent: exprs
-    ? `${exprs} XPath expression${exprs > 1 ? 's' : ''} could not be evaluated and ${exprs > 1 ? 'were' : 'was'} treated as empty or false:`
-    : 'The project configuration is incomplete:' }));
+  box.hidden = !hints.length;
+  if (!hints.length) return;
   const list = el('ul');
-  for (const i of issues.slice(0, ISSUES_SHOWN)) {
-    const li = el('li');
-    if (i.expression) li.append(el('code', { textContent: i.expression.replace(/\s+/g, ' ') }), ' ');
-    li.append(el('span', { textContent: i.message }));
-    const where = i.kind === 'compile' ? [i.where, i.model ?? (i.element ? '<' + i.element + '>' : '')]
-      : i.kind === 'runtime' ? [i.element ? 'first at <' + i.element + '>' : '', i.count && i.count > 1 ? i.count + '×' : ''] : [];
-    const meta = el('span', { className: 'meta', textContent: where.filter(Boolean).join(' · ') });
-    // where it is written first, then (for a runtime failure) where it first failed
-    for (const [file, line] of [[i.odd, i.oddLine], [i.file, i.line]] as const) {
-      if (file && line) meta.append(' ', el('button', { className: 'link', textContent: base(file) + ':' + line, onclick: () => showLine(file, line) }));
-    }
-    if (meta.childNodes.length) li.append(meta);
-    list.append(li);
-  }
-  if (issues.length > ISSUES_SHOWN) list.append(el('li', { className: 'meta', textContent: `… and ${issues.length - ISSUES_SHOWN} more` }));
-  box.append(list);
+  for (const h of hints) list.append(el('li', { textContent: h }));
+  box.append(el('strong', { textContent: 'The project configuration is incomplete:' }), list);
 }
 
 /** Show what went wrong and, when it is in a project file, where, with a way to get there. */

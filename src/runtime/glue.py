@@ -78,71 +78,22 @@ def _use_project(root):
 def convert(root, xml, mode):
     root = _use_project(root)
     project = Project.load(root / 'opm.toml')
-    return _checked(root, lambda: project.transform(root / xml, mode=mode),
-                    lambda: [project.module(mode, _odd_for(project, root, xml, mode))])
+    return _checked(lambda: project.transform(root / xml, mode=mode))
 
 
-# The XPath problems of the last convert or chunk, for xpath_issues(). opm runs on
-# despite them: an expression it cannot compile is skipped, one that fails at run
-# time counts as false or empty, so without this the preview just stays the same.
-_issues = []
-
-# Reasons the compiler gives for expressions written for TEI Publisher's eXist
-# runtime: deliberate in a shared ODD, so not worth a warning on every run.
-# A plain syntax error reads "not XPath 3.1: …" and is reported.
-_COMPAT_REASONS = ('eXist function', 'XQuery ')
+# What the last convert or chunk found missing from the project configuration, for
+# config_hints(). opm runs on without it, so without this the preview just stays the same.
+_hints = []
 
 
-def _checked(root, run, modules):
-    """Call run(), collecting its XPath errors and the skipped expressions of the modules modules() returns."""
+def _checked(run):
+    """Call run(), keeping the configuration hints opm's XPath diagnostics give."""
     from opm.runtime.xpath_diagnostics import collect_xpath_errors
-    global _issues
-    _issues = []
+    global _hints
     with collect_xpath_errors() as log:
         result = run()
-    odds = {p.name: str(p.relative_to(root)) for p in root.rglob('*.odd') if 'chunks' not in p.parts}
-    seen = set()
-    try:
-        mods = modules()
-    except Exception:  # the diagnostics must never cost the user the output
-        mods = []
-    for module in mods:
-        for e in getattr(module, 'ODD_UNSUPPORTED', []):
-            odd = odds.get(e.get('odd') or '')
-            # only the project's own ODDs: an inherited packaged ODD is not the user's to fix
-            if not odd or e['reason'].startswith(_COMPAT_REASONS):
-                continue
-            key = (odd, e.get('line'), e['expression'])
-            if key in seen:
-                continue
-            seen.add(key)
-            _issues.append({'kind': 'compile', 'expression': e['expression'], 'message': e['reason'],
-                            'element': e['element'], 'where': e['where'], 'model': e.get('model'),
-                            'file': odd, 'line': e.get('line')})
-    for hint in log.hints.values():
-        _issues.append({'kind': 'hint', 'message': hint})
-    for f in log.ordered_failures():
-        odd, odd_line = _find_in_odds(root, odds.values(), f.expression)
-        _issues.append({'kind': 'runtime', 'expression': f.expression,
-                        'message': f'{f.code}: {f.message}' if f.code else f.message,
-                        'element': f.element, 'count': f.count, 'odd': odd, 'oddLine': odd_line,
-                        'file': _project_path(root, f.document) if f.document else None, 'line': f.line})
+    _hints = list(log.hints.values())
     return result
-
-
-def _find_in_odds(root, odds, expression):
-    """The project ODD and line an expression is written on, as best it can be found; (None, None) if not."""
-    from xml.sax.saxutils import escape
-    forms = {expression, escape(expression), escape(expression, {'"': '&quot;'}), escape(expression, {"'": '&apos;'})}
-    for odd in odds:
-        try:
-            text = (root / odd).read_text(encoding='utf-8')
-        except OSError:
-            continue
-        at = min((i for i in (text.find(f) for f in forms) if i >= 0), default=-1)
-        if at >= 0:
-            return odd, text.count('\n', 0, at) + 1
-    return None, None
 
 
 def xpath_problem(expr):
@@ -155,9 +106,9 @@ def xpath_problem(expr):
     return static_problem(expr, {}) or ''
 
 
-def xpath_issues():
-    """The XPath problems of the last convert or chunk, as JSON."""
-    return json.dumps(_issues)
+def config_hints():
+    """The configuration hints of the last convert or chunk, as JSON."""
+    return json.dumps(_hints)
 
 
 def odd_trace(root, xml, mode):
@@ -249,8 +200,7 @@ def chunk(root, xml, out):
     if not project.config.chunking:
         raise ValueError('This project has no [chunking] section in opm.toml, so there is nothing to chunk.')
     out = Path(out)
-    _checked(root, lambda: project.chunk(root / xml, format='html', output_dir=out, overwrite=True),
-             lambda: [project._load(r.module_path) for r in project.chunk_modules()])
+    _checked(lambda: project.chunk(root / xml, format='html', output_dir=out, overwrite=True))
     return _site(out)
 
 

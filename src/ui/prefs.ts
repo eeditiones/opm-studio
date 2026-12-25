@@ -56,7 +56,7 @@ function apply(p: Prefs): void {
     if (stack) node.style.setProperty('--editor-font', stack); else node.style.removeProperty('--editor-font');
     if (size !== DEFAULTS.size) node.style.setProperty('--editor-size', size + 'px'); else node.style.removeProperty('--editor-size');
   }
-  $('oddvis').style.setProperty('--odd-size', clampSize(p.oddSize, DEFAULTS.oddSize) + 'px');
+  $('oddvis').style.setProperty('--oddity-size', clampSize(p.oddSize, DEFAULTS.oddSize) + 'px');
   setLayout({ tabSize: p.tabSize, wrap: p.wrap });
   remeasureEditors();
   void document.fonts.ready.then(remeasureEditors);
