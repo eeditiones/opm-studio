@@ -69,10 +69,20 @@ jobs:
         run: |
           mkdir -p _site/dist
           cp index.html style.css sw.js manifest.webmanifest icon.svg icon*.png _site/
-          cp dist/app.js dist/app.js.map dist/docworker.js dist/docworker.js.map dist/validator.js dist/validator.js.map dist/*.whl dist/p5all.xml.gz _site/dist/
+          cp dist/app.js dist/app.js.map dist/odd-editor.css dist/odd-editor.css.map dist/docworker.js dist/docworker.js.map dist/validator.js dist/validator.js.map dist/tei-index.json dist/*.whl dist/p5all.xml.gz _site/dist/
           cp -r dist/schema _site/dist/schema
           cp -r docs/.vitepress/dist _site/docs
           touch _site/.nojekyll
+
+      # Every dist/ path the app references (stylesheet, precache list) must have been copied
+      - name: Check the assembled site
+        run: |
+          for f in $(grep -oh "dist/[A-Za-z0-9._-]*" index.html sw.js | sort -u); do
+            if [ ! -f "_site/$f" ]; then
+              echo "::error::$f is referenced but missing from the assembled site"
+              exit 1
+            fi
+          done
 
       - uses: actions/upload-pages-artifact@v3
 
