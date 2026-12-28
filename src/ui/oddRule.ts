@@ -5,8 +5,7 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language';
 import type { EditorState } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
-import { addSpec } from '../odd/edit.ts';
-import { parseOdd } from '../odd/oddModel.ts';
+import { addSpec, parseOdd } from '@teipublisher/odd-editor/model';
 import { base, dirOf, exists, isSource, normPath, readText, writeFile } from '../project/fs.ts';
 import { oddTrace, packagedOdd, ready, type OddTrace } from '../runtime/opm.ts';
 import { emit, on, state } from '../state.ts';

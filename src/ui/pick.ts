@@ -4,7 +4,7 @@
 // is outlined in the preview; the up and down arrows move the outline to the
 // enclosing rules and back, a click (or Enter) opens the chosen model in the
 // visual ODD editor, a right click lists the rules nested at that point.
-import { parseOdd } from '../odd/oddModel.ts';
+import { parseOdd } from '@teipublisher/odd-editor/model';
 import { base, dirOf, exists, normPath, readText } from '../project/fs.ts';
 import { packagedOdd, ready, renderingOdd } from '../runtime/opm.ts';
 import { on, state } from '../state.ts';

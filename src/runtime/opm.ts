@@ -42,25 +42,6 @@ export function convert(root: string, xml: string, mode: Mode): string | Uint8Ar
 }
 
 
-/** An XPath problem of the last convert or chunk; see _checked in glue.py. */
-export interface XPathIssue {
-  /** compile: skipped when the ODD was compiled; runtime: failed while rendering; hint: missing configuration. */
-  kind: 'compile' | 'runtime' | 'hint';
-  message: string;
-  expression?: string;
-  element?: string | null;
-  /** For a compile issue: "predicate" or "param <name>". */
-  where?: string;
-  model?: string | null;
-  /** Times it failed, for a runtime issue. */
-  count?: number;
-  /** The ODD (compile) or document (runtime) it is in, a project path, and the line there. */
-  file?: string | null;
-  line?: number | null;
-  /** For a runtime issue: the project ODD the expression is written in, if found, and the line there. */
-  odd?: string | null;
-  oddLine?: number | null;
-}
 const problems = new Map<string, string>();
 /** Why opm's ODD compiler would skip expr, '' when it can run it or Python is not loaded yet. */
 export function xpathProblem(expr: string): string {
@@ -72,7 +53,8 @@ export function xpathProblem(expr: string): string {
   }
   return p;
 }
-export const xpathIssues = (): XPathIssue[] => JSON.parse(fn<[], string>('xpath_issues')());
+/** What the last convert or chunk found missing from the project configuration; see _checked in glue.py. */
+export const configHints = (): string[] => JSON.parse(fn<[], string>('config_hints')());
 
 export interface ChunkRun { files: string[]; landing: string }
 /** Chunk root/xml into HTML pages below the absolute folder out. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatOdd } from '../../src/odd/oddFormat.ts';
+import { formatOdd } from '@teipublisher/odd-editor/model';
 import { resourceText } from '../wheel.ts';
 
 const squash =(s: string) => s.replace(/>\s+</g, '><');

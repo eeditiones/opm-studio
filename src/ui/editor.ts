@@ -9,10 +9,10 @@ import { createEditor, type EditorKind, type Validity, type ViewMark } from './c
 import { schemaFor } from './xmlSchema.ts';
 import { $, el } from './dom.ts';
 import { icon } from './icons.ts';
-import { formatOdd } from '../odd/oddFormat.ts';
-import { packagedOdd } from '../runtime/opm.ts';
-import type { OddEditor, OddHost } from './odd/odd-editor.ts';
-import './odd/odd-editor.ts';
+import { formatOdd } from '@teipublisher/odd-editor/model';
+import { packagedOdd, ready, xpathProblem } from '../runtime/opm.ts';
+import '@teipublisher/odd-editor';
+import type { OddEditor, OddHost, XPathProblem } from '@teipublisher/odd-editor';
 import { oddRuleMenu } from './oddRule.ts';
 
 let editor: ReturnType<typeof createEditor>;
@@ -73,6 +73,17 @@ function reload(): void {
   renderTabs(); renderKind();
 }
 
+/** XPath fields are checked by opm's own parser; it skips rules it cannot evaluate. */
+function checkXPath(expr: string): XPathProblem | null | undefined {
+  if (!ready()) return undefined; // opm still loading: check again later
+  const problem = xpathProblem(expr);
+  if (!problem) return null;
+  if (/^(eXist function|XQuery )/.test(problem)) {
+    return { level: 'warning', message: `Works only in TEI Publisher (${problem}); opm skips it.` };
+  }
+  return { level: 'error', message: `Invalid XPath: ${problem.replace(/^not XPath 3\.1: /, '')}. opm skips it.` };
+}
+
 function showOdd(p: string): void {
   const host: OddHost = {
     read: () => readText(p),
@@ -87,6 +98,7 @@ function showOdd(p: string): void {
       return sibling !== p && exists(sibling) ? readText(sibling) : packagedOdd(source);
     },
     showSource: () => setOddView('source'),
+    checkXPath,
   };
   oddEditor.channel = state.mode;
   oddEditor.open(host, p !== oddShown);
