@@ -72,40 +72,52 @@ You do not have to save: a moment after you stop typing, the output on the right
 
 Suppose you want person names to appear in italics and in dark red.
 
-In the **Pipeline** box above the file list, click the entry **ODD**. This opens `odd/custom.odd` in the editor. OPM Studio shows the ODD in a visual editor, but for this first change we will look at the XML itself. Click **Source** at the top right of the editor.
+The quickest way to the rule responsible is through the document itself. Make sure **web** is selected above the output, then right-click the word `persName` in `sample.xml` and choose **Show/add ODD rule**.
 
-Find the `schemaSpec` element, which is still empty apart from a comment, and add an `elementSpec` for `persName` inside it:
+![The context menu of the XML editor, opened on the persName element](/screenshots/show-rule.png)
 
-```xml
-<schemaSpec ident="custom" start="TEI teiCorpus" source="teipublisher.odd">
-    <elementSpec ident="persName" mode="change">
-        <model behaviour="inline">
-            <outputRendition>font-style: italic; color: #8b0000;</outputRendition>
-        </model>
-    </elementSpec>
-</schemaSpec>
+Your own ODD, `odd/custom.odd`, does not say anything about person names yet. The rule comes from `teipublisher.odd`, the default ODD on which yours is based. OPM Studio therefore asks whether to copy the rules for `persName` into your ODD, so that you can change them there. Click **Customize**.
+
+The ODD opens in the visual editor. On the left you see `persName`, the only element your ODD defines so far. On the right are its rules, called *models*. There are quite a few of them, as the default ODD treats person names differently depending on where they appear and which output is being created: a name with a `@key` or `@ref` attribute, for instance, can show further information about the person. The models are tried from top to bottom, and the first one that fits is used. Our name has no attributes and is not in any special place, so none of the earlier models fits, and the last one applies. This is the model OPM Studio has opened for you.
+
+Its **Behaviour** is `inline`: a person name runs along with the surrounding text, rather than starting a new block like a paragraph would. This is what we want, so leave it as it is. Only the styling is missing:
+
+1. Scroll down to **Renditions** at the end of the model and click the **+** next to it.
+2. Type the following into the field **Rendition CSS**:
+
+```css
+font-style: italic; color: #8b0000;
 ```
 
 The name in the output turns italic and red.
 
-![The new elementSpec in the source view of the ODD, and the italic red name in the output](/screenshots/odd-source.png)
+![The last model of persName in the visual editor, and the italic red name in the output](/screenshots/odd-visual.png)
 
-Let us look at what we wrote:
+To see what has been written to the file, click **Source** at the top right of the editor. At the end of the `elementSpec` for `persName` you find the model you just changed:
 
-- `elementSpec ident="persName"` selects the element we want to change. In a DocBook or JATS project, you would pick one of their elements instead, for example `emphasis` or `italic`. `mode="change"` means we only replace its rendering rules and keep everything else from the default ODD.
-- `model behaviour="inline"` says that a person name should run along with the surrounding text, rather than start a new block like a paragraph would.
+```xml
+<elementSpec ident="persName" mode="change">
+    <!-- … the other models copied from the default ODD … -->
+    <model behaviour="inline">
+        <outputRendition xml:space="preserve">
+            font-style: italic; color: #8b0000;
+        </outputRendition>
+    </model>
+</elementSpec>
+```
+
+![The same model in the source view of the ODD](/screenshots/odd-source.png)
+
+- `elementSpec ident="persName"` selects the element. In a DocBook or JATS project, you would pick one of their elements instead, for example `emphasis` or `italic`. `mode="change"` means that the models listed here replace the inherited ones for this element. This is why all of them were copied, not just the one you wanted to change.
+- `model behaviour="inline"` is the model itself. It has no `predicate` (a condition) and no `output`, so it applies whenever no model above it does.
 - `outputRendition` holds the styling, written in CSS.
 
-Now click **Visual** to switch back. On the left you see `persName`, the only element your ODD defines so far. On the right is the model you just wrote, shown as a card with all its fields (if the card is closed, click its title to open it). Scroll down to **Rendition CSS** and change the color, e.g. to `#1e5e5a`. The output will change to match again.
-
-![The same rule in the visual editor](/screenshots/odd-visual.png)
-
- The visual editor and the XML are two views of the same file: use whichever you find more comfortable.
+The visual editor and the XML are two views of the same file: use whichever you find more comfortable. Click **Visual** to switch back.
 
 This is the general pattern for all changes: find the element, decide on a *behaviour* (paragraph, heading, inline, note, link, …), and add styling where needed. The [TEI Publisher documentation](https://teipublisher.org/doc/documentation.xml?id=odd#odd) explains the available behaviours and includes a short tutorial on writing processing models. It also has a section on best practice for CSS styling.
 
-::: tip One set of rules for all formats
-Click **print** or **typst** again: the names are italic there as well. The same ODD is used for every output format, so your change to `persName` applies to all of them.
+::: tip One ODD for all formats
+The same ODD is used for every output format, but a model can be limited to one of them. Click **typst**: the name is italic and red there as well. Now click **print**: it is not, because the default ODD has a separate model for print further up in the list, marked with a **print** label. With **print** still selected, go back to `sample.xml` and choose **Show/add ODD rule** on `persName` again. This time OPM Studio opens the print model, and you can add the same CSS to it.
 :::
 
 ## 5. Add your own document

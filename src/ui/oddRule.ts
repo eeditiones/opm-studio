@@ -1,4 +1,4 @@
-// ── "Show ODD rule": which model of the ODD handles the element at the cursor
+// ── "Show/add ODD rule": which model of the ODD handles the element at the cursor
 // opm's JSON output records, for each element, the model that processed it and
 // where its start tag is in the file. The element at the cursor is looked up
 // by that position, and its model opened in the visual ODD editor.
@@ -22,7 +22,7 @@ interface Rule { element: string; key: string | null; behaviour: string | null; 
 interface Located { name: string; line: number; col: number }
 
 /** The context menu entry, for documents of the project. */
-export const oddRuleMenu = menuEntries.of([{ label: 'Show ODD rule', run: (v: EditorView) => showOddRule(v) }]);
+export const oddRuleMenu = menuEntries.of([{ label: 'Show/add ODD rule', run: (v: EditorView) => showOddRule(v) }]);
 
 // The last trace, kept until the text, the output mode or the project's configuration changes
 let cache: { key: string; trace: OddTrace } | null = null;

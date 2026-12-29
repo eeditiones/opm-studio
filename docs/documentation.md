@@ -83,11 +83,13 @@ For the formats which use a template, the **Template** dropdown in the toolbar b
 
 ## Changing the ODD
 
-The ODD is where the transformation rules live. It says, element by element, how the XML should be turned into output: that a `<p>` becomes a paragraph, a `<head>` a heading, a `<note>` a footnote, and (indirectly) how each of them should look.
+Though OPM Studio focuses on the presentation, an ODD may (and should) also define other aspects: most important, the schema being used. It may also contain documentation to describe e.g. encoding guidelines or editorial decisions. The ODD editor in OPM Studio covers the presentation and the schema aspect. You can switch between the two using the **Processing** and **Schema** buttons above the list of elements to switch between them. **Processing** shows the *processing model*, which determines how each element is turned into output: that a `<p>` becomes a paragraph, a `<head>` a heading, a `<note>` a footnote, and (indirectly) how each of them should look. **Schema** determines what your XML documents may contain in the first place: which elements and attributes are available, where they may be used, and which values they accept. The two are independent of each other: changing the schema does not alter the output, and changing the processing model does not affect which documents are valid. You can use an ODD for either purpose or for both.
+
+### Changing the appearance
 
 Open the ODD by clicking it in the Pipeline box. OPM Studio shows it in a visual editor, so you do not have to write XML yourself. If you prefer to work with the XML directly, switch to **Source** at the top right of the editor; **Visual** takes you back. Both views edit the same file, and you can switch between them at any time.
 
-On the left of the visual editor is the list of elements your ODD defines rules for. A new project starts with an empty list, because its ODD inherits all rules from one of the default ODDs shipped with opm. You only need to add the elements whose output you want to change. Type the name of an element into the **Add element…** field and press Enter. If the default ODD already has rules for that element, they are copied over, so you can adapt them rather than start from zero. Use the **Filter** field to find an element in a long list.
+Make sure **Processing** is selected. On the left of the visual editor is the list of elements your ODD defines rules for. A new project starts with an empty list, because its ODD inherits all rules from one of the default ODDs shipped with opm. You only need to add the elements whose output you want to change. Type the name of an element into the **Add element…** field and press Enter. If the default ODD already has rules for that element, they are copied over, so you can adapt them rather than start from zero. Use the **Filter** field to find an element in a long list.
 
 ![The visual ODD editor](/screenshots/odd-visual.png)
 
@@ -110,6 +112,26 @@ For a first hands-on, continue with the [tutorial](/tutorials/first-project). To
 * [Gentle Introduction to TEI Publisher](https://tei-publisher.org/exist/apps/tei-publisher/doc/quickstart.xml?id=pm-tutorial#pm-tutorial) explains core concepts in the tutorial
 * TEI Publisher [Reference Manual](https://tei-publisher.org/exist/apps/tei-publisher/doc/documentation.xml?id=pm-concepts#pm-concepts)
 * the [OPM documentation](https://opm.e-editiones.org/guide/odd-files/) explains all features supported by `opm` as well as the differences between implementations
+
+### Changing the schema
+
+The TEI defines several hundred elements, and most projects need only a fraction of them. By limiting the schema to what you actually use, you get shorter lists of suggestions while editing, and mistakes are noticed which the complete TEI would let pass. Click **Schema** to see this side of the ODD. Only TEI allows you this kind of customizability, so the buttons do not appear if your ODD is written for DocBook or JATS. Those will always use the offical schemas.
+
+![The Schema view of the visual ODD editor, with a list of values for the type attribute of persName](/screenshots/odd-schema.png)
+
+**Choosing modules and elements.** The TEI groups its elements into modules, such as `namesdates` for names and dates or `drama` for plays. They are listed on the left, together with the number of elements your schema takes from each. A new project includes all of TEI. Click a module to see its elements with a short description of each. Clear the checkbox next to an element to remove it from the schema, or **use this module** to leave out the entire module.
+
+**Customizing an element.** Click the name of an element in a module, or type it into the **Add element…** field and press Enter. The right side then shows what the TEI says about the element. It is added to your ODD only once you change something:
+
+- **Description** explains what the element is used for in your project. If you leave it empty, the description given by the TEI applies.
+- **Classes and content** determine where the element may appear, which attributes it shares with others, and what it may contain. Click the pencil to change them. Most projects can leave this part alone.
+- **Attributes** lists all attributes of the element. For each of them you can choose whether it is optional, recommended or required, or remove it with the bin icon. The **+** adds an attribute of your own. **Restore** takes back a change.
+
+**Limiting the values of an attribute.** Click the name of an attribute to open it, choose the type of list next to **Values**, and add the values with the **+**, each with a description if you like. In a **closed** list, only these values are allowed; in a **semi** or **open** list, they are suggestions and others are accepted as well. In the screenshot above, the `@type` of a `<persName>` has to be either `historical` or `fictional`.
+
+**Adding a new element.** If you type a name the TEI does not know into **Add element…**, a new element is created. It is best to give it a namespace of its own, to make clear that it is not part of the TEI.
+
+OPM Studio checks your TEI documents against the customized schema and uses it for autocompletion, unless you named another schema for them: see [Using a RELAX NG schema](#using-a-relax-ng-schema).
 
 ## File upload
 

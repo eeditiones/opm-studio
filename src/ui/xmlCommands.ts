@@ -159,7 +159,7 @@ export const surroundWithElement: Command = view => {
 
 export interface Entry { label: string; key?: string; run: (view: EditorView) => unknown }
 
-/** More entries for the context menu, below the editing commands, from the editor showing the text. */
+/** More entries for the context menu, above the editing commands, from the editor showing the text. */
 export const menuEntries = Facet.define<Entry[], Entry[]>({ combine: v => v.flat() });
 
 export const XML_COMMANDS = {
@@ -268,7 +268,7 @@ const contextMenu = EditorView.domEventHandlers({
     if (pos !== null && !view.state.selection.ranges.some(r => r.from <= pos && pos <= r.to)) {
       view.dispatch({ selection: { anchor: pos } });
     }
-    openMenu(view, e.clientX, e.clientY, [Object.values(XML_COMMANDS), clipboard, view.state.facet(menuEntries)]);
+    openMenu(view, e.clientX, e.clientY, [view.state.facet(menuEntries), Object.values(XML_COMMANDS), clipboard]);
     return true;
   },
 });

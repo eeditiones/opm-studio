@@ -81,33 +81,72 @@ async function openExample(p, title) {
   await idle(p, 1500);
   await shot(p, 'editor');
 
-  await p.click('#pipeline >> text=custom.odd');
+  // right-click the name of the element, as the tutorial says; the window is made
+  // taller so that the menu has room to open below the line instead of covering it
+  await p.setViewportSize({ width: SIZE.width, height: 1200 });
+  await p.waitForTimeout(300);
+  const name = await p.locator('#src .cm-line', { hasText: 'Ada Lovelace' }).evaluate(line => {
+    const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      const i = n.data.indexOf('persName');
+      if (i < 0) continue;
+      const range = document.createRange();
+      range.setStart(n, i);
+      range.setEnd(n, i + 'persName'.length);
+      const r = range.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.bottom - 1 };
+    }
+    throw new Error('no persName in the line');
+  });
+  await p.mouse.click(name.x, name.y, { button: 'right' });
+  const showRule = p.locator('.context-menu button', { hasText: 'Show/add ODD rule' });
+  await showRule.hover();
+  await p.waitForTimeout(300);
+  if (!ONLY || ONLY.includes('show-rule')) {
+    // only the element and the top of the menu
+    await p.screenshot({ path: OUT + 'show-rule.png', clip: { x: 248, y: name.y - 70, width: 560, height: 180 } });
+    console.log('  show-rule.png');
+  }
+  await showRule.click();
+  await p.setViewportSize(SIZE);
+  await p.click('dialog[open] >> text="Customize"', { timeout: 60_000 });
+  await idle(p);
+
+  const model = p.locator('oddity-model-card').last();
+  await model.locator('[aria-label="Add rendition"]').click();
+  const css = model.locator('.rendition .cm-content');
+  await css.click();
+  await p.keyboard.type('font-style: italic; color: #8b0000;');
+  await p.keyboard.press('Escape'); // close the suggestions
+  await idle(p, 1500);
+  await css.scrollIntoViewIfNeeded();
+  await shot(p, 'odd-visual');
+
   await p.click('#oddview button[data-v=source]');
   await p.waitForTimeout(800);
-  await replace(p, `<!-- Override or add elementSpec entries here. Example:
-                <elementSpec ident="hi" mode="change">
-                    <model behaviour="inline"/>
-                </elementSpec>
-                -->`, `<elementSpec ident="persName" mode="change">
-                    <model behaviour="inline">
-                        <outputRendition>font-style: italic; color: #8b0000;</outputRendition>
-                    </model>
-                </elementSpec>`);
-  await idle(p, 1500);
+  await p.locator('#src .cm-content').evaluate(el => {
+    const v = el.cmTile.root.view;
+    v.dispatch({ effects: v.constructor.scrollIntoView(v.state.doc.toString().indexOf('<outputRendition'), { y: 'center' }) });
+    v.scrollDOM.scrollLeft = 0;
+  });
+  await idle(p);
   await shot(p, 'odd-source');
 
+  // the schema side of the same element: a closed list of values for @type
   await p.click('#oddview button[data-v=visual]');
-  await idle(p);
-  await p.locator('model-card .model-head').first().click();
-  await p.waitForTimeout(600);
-  const css = p.locator('model-card cm-field .cm-content').last();
-  await css.evaluate(el => {
-    const v = el.cmTile.root.view, i = v.state.doc.toString().indexOf('#8b0000');
-    v.dispatch({ changes: { from: i, to: i + 7, insert: '#1e5e5a' } });
-  });
-  await css.scrollIntoViewIfNeeded();
+  await p.click('.oddity-switch >> text=Schema');
+  const type = p.locator('oddity-schema-panel .att', { has: p.locator('.att-name', { hasText: /^@type$/ }) });
+  await type.locator('.att-name').click();
+  await type.locator('select[aria-label="value list type"]').selectOption('closed');
+  for (const [i, [value, desc]] of [['historical', 'real person'], ['fictional', 'invented']].entries()) {
+    await type.locator('[aria-label="Add value"]').click();
+    for (const [field, text] of [['.val-ident', value], ['.val-desc', desc]]) {
+      await type.locator(field).nth(i).fill(text);
+      await type.locator(field).nth(i).blur();
+    }
+  }
   await idle(p, 1500);
-  await shot(p, 'odd-visual');
+  await shot(p, 'odd-schema');
 
   // opm.toml: checked and completed from opm's schema
   await p.click('#tree >> text=opm.toml');
