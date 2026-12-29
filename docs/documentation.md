@@ -14,7 +14,9 @@ The project page is where you create, open and import projects. It opens when no
 
 <img src="/screenshots/start.png" alt="The project page" width="640">
 
-On your first visit, a banner at the top offers a short tour of this page. The compass icon in the top bar runs it again at any time; inside a project it gives a tour of the editor window instead.
+On your first visit, **Explain the interface** in the banner at the top offers a short tour of this page. The compass icon in the top bar runs it again at any time; inside a project it gives a tour of the editor window instead.
+
+If you would rather learn by doing, click **Try it hands-on** in the same banner. This creates a new project named `workshop`, and a guide in the corner of the window takes you through a first change: you mark up a name in a letter and then change how names look, on the web and in print. The guide notices when a step is done; **Do it for me** helps if you get stuck. You can end it at any time and keep the project.
 
 **Open a project** lists the projects saved in your browser. **Open** reopens one, **✕** deletes it. **Import .zip file…** allows you to import a project (your previous export, or a project received from someone else), and **Open project folder…** opens a project folder on disk (see [Directory synchronization](#directory-synchronization)). 
 <!--While a project is open, **Back to project** returns to it.-->

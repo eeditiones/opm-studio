@@ -76,16 +76,15 @@ async function openExample(p, title) {
   await newTeiProject(p);
   await shot(p, 'sample');
 
-  await replace(p, '<p>Hello from a sample TEI document.</p>',
-    '<p>Hello from <persName>Ada Lovelace</persName>, writing in a sample TEI document.</p>');
+  await replace(p, 'Helene Moser', '<persName>Helene Moser</persName>');
   await idle(p, 1500);
   await shot(p, 'editor');
 
   // right-click the name of the element, as the tutorial says; the window is made
   // taller so that the menu has room to open below the line instead of covering it
-  await p.setViewportSize({ width: SIZE.width, height: 1200 });
+  await p.setViewportSize({ width: SIZE.width, height: 1700 });
   await p.waitForTimeout(300);
-  const name = await p.locator('#src .cm-line', { hasText: 'Ada Lovelace' }).evaluate(line => {
+  const name = await p.locator('#src .cm-line', { hasText: 'Helene Moser' }).evaluate(line => {
     const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
     for (let n = texts.nextNode(); n; n = texts.nextNode()) {
       const i = n.data.indexOf('persName');
@@ -179,7 +178,7 @@ async function openExample(p, title) {
   }
   await p.click('#proj-pop >> text=All projects…');
   await p.waitForSelector('#start', { state: 'visible' });
-  await p.setViewportSize({ width: SIZE.width, height: 1460 });
+  await p.setViewportSize({ width: SIZE.width, height: 1600 });
   await p.waitForTimeout(500);
   const inner = await p.locator('.start-inner').boundingBox();
   const top = (await p.locator('.topbar').boundingBox()).height;

@@ -113,18 +113,13 @@ export function startTour(): Promise<void> {
   return run(PROJECT, projectSteps(), () => { if (state.project && before && exists(before) && state.file !== before) showFile(before); });
 }
 
-/** Run the start page's tour the first time it shows; a failed load just skips it. */
-export function maybeStartTour(): void {
-  if (!seen(START)) void startTour().catch(() => {});
-}
-
 export function initTour(): void {
   document.body.classList.toggle('tour-seen', seen(START));
   const go = () => void startTour().catch(() => {});
   $('start-tour').onclick = go;
   $('tour-btn').onclick = go;
-  // the project view's tour, the first time a project is open
+  // the project view's tour, the first time a project is open; the hands-on walkthrough comes with its own guide
   on('project', () => {
-    if (state.project && !seen(PROJECT)) setTimeout(() => { if (state.project && !document.body.classList.contains('starting')) go(); }, 600);
+    if (state.project && !seen(PROJECT)) setTimeout(() => { if (state.project && !document.body.matches('.starting, .walking')) go(); }, 600);
   });
 }

@@ -38,26 +38,35 @@ export async function openSaved(name: string): Promise<void> {
   track('project-reopen', 'Project reopened');
 }
 
-async function createProject(kind: 'example' | 'vocab', what: string): Promise<void> {
+/** Create a project and open it. `preset` names it and leaves out what is filled in on the start page. False if it failed. */
+async function createProject(kind: 'example' | 'vocab', what: string, preset = ''): Promise<boolean> {
+  let ok = false;
   const cards = document.querySelectorAll<HTMLButtonElement>('.card');
   const create = $<HTMLButtonElement>('new-create');
   cards.forEach(c => c.disabled = true); create.disabled = true;
   setStatus('Creating project…', 'busy');
   try {
-    const name = await uniqueName($<HTMLInputElement>('new-name').value || (kind === 'example' ? what : what + '-project'));
+    const name = await uniqueName(preset || $<HTMLInputElement>('new-name').value || (kind === 'example' ? what : what + '-project'));
     await persistNow(); state.project = null; // the old project is saved; scaffold into a fresh folder
     state.dir = '/projects/' + name;
-    const sample = kind === 'example' ? copyExample(state.dir, what, false, false) : initProject(state.dir, what, false, false, chosenProfiles());
+    const sample = kind === 'example' ? copyExample(state.dir, what, false, false) : initProject(state.dir, what, false, false, preset ? [] : chosenProfiles());
     await openProject(name, snapshot(), { xml: sample });
     track(kind === 'example' ? `project-new/example/${what}` : `project-new/${what}`, kind === 'example' ? `New project from example ${what}` : `New ${what} project`);
-    $<HTMLInputElement>('new-name').value = '';
-    document.querySelectorAll<HTMLInputElement>('#profiles input').forEach(i => i.checked = false);
+    ok = true;
+    if (!preset) {
+      $<HTMLInputElement>('new-name').value = '';
+      document.querySelectorAll<HTMLInputElement>('#profiles input').forEach(i => i.checked = false);
+    }
   } catch (err) {
     setStatus('Error', 'err');
     void notify('Could not create the project', lastErrorLine(err));
   }
   cards.forEach(c => c.disabled = false); create.disabled = !vocab;
+  return ok;
 }
+
+/** A plain TEI project for the hands-on walkthrough, a new one each time. */
+export const createWorkshop = (): Promise<boolean> => createProject('vocab', 'tei', 'workshop');
 
 export async function importZip(f: File): Promise<void> {
   try {

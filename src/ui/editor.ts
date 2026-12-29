@@ -139,6 +139,9 @@ function setOddView(v: typeof state.oddView): void {
   render();
 }
 
+/** Write what is being typed in the visual editor, which it otherwise does after a pause. */
+export const flushOdd = (): void => oddEditor.flush();
+
 /** Open an ODD in the visual editor at the elementSpec `ident` and its nth model; false if it has no such spec. */
 export function revealOddRule(p: string, ident: string, n?: number): boolean {
   oddEditor.flush();

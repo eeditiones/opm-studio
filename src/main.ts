@@ -20,8 +20,9 @@ import { initSwitcher } from './ui/switcher.ts';
 import { initSyncUi } from './ui/sync.ts';
 import { initTheme } from './ui/theme.ts';
 import { initTips } from './ui/tip.ts';
-import { initTour, maybeStartTour } from './ui/tour.ts';
+import { initTour } from './ui/tour.ts';
 import { initUploads } from './ui/uploads.ts';
+import { initWalkthrough } from './ui/walkthrough.ts';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -34,6 +35,7 @@ initTips();
 initUploads();
 initStart();
 initTour();
+initWalkthrough();
 initSwitcher();
 initTheme();
 initPrefs();
@@ -54,7 +56,6 @@ try {
   } else showStart(true);
   splash('Ready', 100);
   hideSplash();
-  if (!state.project) setTimeout(maybeStartTour, 400); // after the splash fades
 } catch (err) {
   splashFailed(err);
   throw err;

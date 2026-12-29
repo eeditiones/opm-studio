@@ -9,6 +9,10 @@ This tutorial shows how to turn an XML document into a web page, a PDF and an e-
 
 The examples use TEI. OPM Studio works the same way for DocBook and JATS, and provides ready-made rules for all three; for any other XML format, you write the rules yourself.
 
+::: tip Prefer to try it right away?
+OPM Studio has a guided version of steps 2 to 4: on the project page, click **Try it hands-on**. It creates a project for you and tells you what to do next, while you do the work in the studio.
+:::
+
 By the end you will have:
 
 1. a small project with an XML document in it (in your browser, no documents leave it)
@@ -44,7 +48,7 @@ If you have worked with the command-line `opm` tool before: this is exactly the 
 
 ## 2. Look at the result
 
-The sample document is already open in the middle, and the output pane on the right shows it transformed into a web page: a title and two short chapters.
+The sample document is already open in the middle, and the output pane on the right shows it transformed into a web page: two letters about a rather unsettling manuscript. Some of the words are marked up, and you can already see the effect in the output. A deletion (`<del>`) is struck through, and the abbreviation `Dr.` has been replaced by its expansion, because the default rules say so. The names of persons and places are marked up as well, but look just like the surrounding text.
 
 ![The sample document in the editor, with its output on the right](/screenshots/sample.png)
 
@@ -52,27 +56,27 @@ The buttons at the top of the output pane select the output format. Click **prin
 
 ## 3. Edit the document
 
-Let us give the transformation something to work on. In the sample document, find the line
+The person who owned the manuscript has been forgotten: in the second letter, the name Helene Moser is not marked up yet. Let us change that.
+
+1. In `sample.xml`, find the name in the second letter and select both words with the mouse.
+2. Right-click the selection and choose **Surround with element…**.
+3. Below the text, type `persName` and press <kbd>Enter</kbd>.
+
+The passage now reads:
 
 ```xml
-<p>Hello from a sample TEI document.</p>
+The book belonged to <persName>Helene Moser</persName>, who copied it by candlelight
 ```
 
-and change it to
+You do not have to save: a moment after each change, the output on the right is updated. It still looks the same, since nothing tells OPM Studio yet that names should stand out.
 
-```xml
-<p>Hello from <persName>Ada Lovelace</persName>, writing in a sample TEI document.</p>
-```
-
-You do not have to save: a moment after you stop typing, the output on the right is updated. The name is there, but looks just like the surrounding text. Let us change that.
-
-![The edited sample: the name appears in the output, but is not styled yet](/screenshots/editor.png)
+![The edited sample: the name is marked up, but not styled in the output yet](/screenshots/editor.png)
 
 ## 4. Change how something looks
 
 Suppose you want person names to appear in italics and in dark red.
 
-The quickest way to the rule responsible is through the document itself. Make sure **web** is selected above the output, then right-click the word `persName` in `sample.xml` and choose **Show/add ODD rule**.
+The quickest way to the rule responsible is through the document itself. Make sure **web** is selected above the output, then right-click the word `persName` you just added in `sample.xml` and choose **Show/add ODD rule**.
 
 ![The context menu of the XML editor, opened on the persName element](/screenshots/show-rule.png)
 
@@ -89,9 +93,9 @@ Its **Behaviour** is `inline`: a person name runs along with the surrounding tex
 font-style: italic; color: #8b0000;
 ```
 
-The name in the output turns italic and red.
+All the names of persons in both letters turn italic and red: a rule applies to every occurrence of the element, not only to the one you clicked.
 
-![The last model of persName in the visual editor, and the italic red name in the output](/screenshots/odd-visual.png)
+![The last model of persName in the visual editor, and the italic red names in the output](/screenshots/odd-visual.png)
 
 To see what has been written to the file, click **Source** at the top right of the editor. At the end of the `elementSpec` for `persName` you find the model you just changed:
 
@@ -117,7 +121,7 @@ The visual editor and the XML are two views of the same file: use whichever you 
 This is the general pattern for all changes: find the element, decide on a *behaviour* (paragraph, heading, inline, note, link, …), and add styling where needed. The [TEI Publisher documentation](https://teipublisher.org/doc/documentation.xml?id=odd#odd) explains the available behaviours and includes a short tutorial on writing processing models. It also has a section on best practice for CSS styling.
 
 ::: tip One ODD for all formats
-The same ODD is used for every output format, but a model can be limited to one of them. Click **typst**: the name is italic and red there as well. Now click **print**: it is not, because the default ODD has a separate model for print further up in the list, marked with a **print** label. With **print** still selected, go back to `sample.xml` and choose **Show/add ODD rule** on `persName` again. This time OPM Studio opens the print model, and you can add the same CSS to it.
+The same ODD is used for every output format, but a model can be limited to one of them. Click **typst**: the names are italic and red there as well. Now click **print**: they are not, because the default ODD has a separate model for print further up in the list, marked with a **print** label. With **print** still selected, go back to `sample.xml` and choose **Show/add ODD rule** on `persName` again. This time OPM Studio opens the print model, and you can add the same CSS to it.
 :::
 
 ## 5. Add your own document

@@ -280,12 +280,8 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 #start.on { display: block; }
 .start-inner { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 .start-inner h2 { margin: 0 0 .25rem; }
-.tour-tip { display: flex; align-items: center; gap: .75rem; margin: 0 0 1.5rem; padding: .65rem .75rem .65rem 1rem; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-soft); color: var(--fg); }
-.tour-tip svg { flex: none; color: var(--accent); }
-.tour-tip span { flex: 1; }
-.tour-tip .btn { flex: none; }
-/* once the start page's tour has run, its banner gives way to the compass in the top bar, which also runs the project tour */
-.tour-seen .tour-tip, .starting:not(.tour-seen):not(.touring) #tour-btn { display: none; }
+/* once the start page's tour has run, its button gives way to the compass in the top bar, which also runs the project tour */
+.tour-seen #start-tour, .starting:not(.tour-seen):not(.touring) #tour-btn { display: none; }
 .start-foot { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .start-foot a { color: inherit; }
 .start-inner h2.sep { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
@@ -446,3 +442,70 @@ oddity-editor[hidden] { display: none; }
 .driver-popover.opm-tour .driver-popover-arrow-side-right { border-right-color: var(--panel); }
 .driver-popover.opm-tour .driver-popover-arrow-side-top { border-top-color: var(--panel); }
 .driver-popover.opm-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--panel); }
+
+/* hands-on walkthrough: a card beside the work and an outline around the next thing to use */
+.walk-tip { display: flex; align-items: center; gap: 1.1rem; margin: 0 0 1.75rem; padding: 1rem 1.1rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); color: var(--fg); }
+.walk-tip .candle { flex: none; overflow: visible; }
+.walk-tip .walk-invite { flex: 1; }
+.walk-tip h2 { margin: 0 0 .25rem; font-size: 17px; }
+.walk-tip p { margin: 0; line-height: 1.5; }
+.walk-tip .walk-buttons { flex: none; display: flex; flex-direction: column; gap: .5rem; }
+.candle .glow { fill: var(--amber); opacity: .22; }
+.candle .flame { fill: var(--amber); }
+.candle .wick { stroke: var(--fg); stroke-width: 1.4; }
+.candle .wax { fill: var(--panel); stroke: var(--accent); stroke-width: 1.2; }
+.candle .dish { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; stroke-linejoin: round; }
+.candle :is(.flame, .glow) { transform-box: fill-box; transform-origin: 50% 100%; }
+.candle .glow { transform-origin: 50% 50%; }
+/* the flame flickers once, on the first visit: after the splash has faded, and not behind the tour */
+@media (prefers-reduced-motion: no-preference) {
+  .candle-new .flame { animation: flicker 3.6s ease-in-out .8s; }
+  .candle-new .glow { animation: glow 3.6s ease-in-out .8s; }
+  .touring .candle * { animation-play-state: paused; }
+}
+@keyframes flicker {
+  0%, 100% { transform: none; }
+  12%, 58% { transform: scale(.88, 1.12) skewX(-5deg); }
+  25%, 72% { transform: scale(1.08, .86) skewX(4deg); }
+  40% { transform: scale(.8, .7) skewX(-7deg); }
+  86% { transform: scale(.95, 1.08) skewX(2deg); }
+}
+@keyframes glow {
+  0%, 100% { transform: none; opacity: .22; }
+  12%, 58% { transform: scale(1.3); opacity: .4; }
+  40% { transform: scale(.8); opacity: .1; }
+  72% { transform: scale(1.15); opacity: .3; }
+}
+/* after the walkthrough, one plain line is enough */
+.walk-tip .walk-again { display: none; }
+.walk-seen .walk-tip { margin-bottom: 1.5rem; padding: .5rem .6rem .5rem 1rem; border-color: var(--line); background: var(--panel); }
+.walk-seen .walk-tip :is(.candle, .walk-invite) { display: none; }
+.walk-seen .walk-tip .walk-again { display: block; flex: 1; color: var(--muted); }
+.walk-seen .walk-tip .walk-buttons { flex-direction: row-reverse; }
+.walk-seen #start-walk { background: var(--panel); color: var(--fg); border-color: var(--btn-line); }
+@media (max-width: 600px) {
+  .walk-tip { flex-wrap: wrap; }
+  .walk-tip .walk-buttons { width: 100%; flex-direction: row; }
+}
+#walk { position: fixed; right: 16px; bottom: 52px; z-index: 700; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+/* placed by the script beside the current target; until then, and on small screens, in the corner */
+#walk.placed { right: auto; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) { #walk.placed { transition: left .3s ease, top .3s ease; } }
+#walk header { display: flex; align-items: center; gap: 4px; padding: 8px 8px 0 16px; }
+#walk .walk-count { flex: 1; color: var(--muted); font-size: 12px; }
+#walk .walk-body { overflow-y: auto; padding: 0 16px; }
+#walk h2 { margin: 2px 0 6px; font: 600 15px var(--sans); }
+#walk .walk-text { font-size: 13px; line-height: 1.5; }
+#walk code, #walk pre { font: 12px var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; }
+#walk code { padding: 0 3px; }
+#walk pre { margin: 8px 0; padding: 6px 8px; white-space: pre-wrap; user-select: all; }
+#walk .walk-ok { margin: 8px 0 0; color: var(--ok); font-weight: 600; }
+#walk .walk-ok[hidden] { display: none; }
+#walk footer { display: flex; gap: 8px; padding: 12px 16px 14px; }
+#walk footer .spacer { flex: 1; }
+#walk .btn:disabled { opacity: .45; cursor: default; }
+#walk.folded :is(.walk-body, footer) { display: none; }
+#walk.folded header { padding-bottom: 8px; }
+#walk-ring { position: fixed; z-index: 650; pointer-events: none; border: 2px solid var(--accent); border-radius: 6px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+/* the start page is not part of the walkthrough, and a tour would lay itself over the card */
+.starting :is(#walk, #walk-ring), .walking:not(.starting) #tour-btn { display: none; }

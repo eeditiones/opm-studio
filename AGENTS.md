@@ -12,11 +12,12 @@ OPM Studio transforms XML with the Open Processing Model entirely in the browser
 
 ## Conventions
 
-- Panes never call each other. An action in `src/actions.ts` changes `state` and emits what changed (`project`, `files`, `config`, `edit`, `file`, `source`, `sync`, `docs`); each pane subscribes in its `init…()` function.
+- Panes never call each other. An action in `src/actions.ts` changes `state` and emits what changed (`project`, `files`, `config`, `edit`, `file`, `source`, `sync`, `schema`, `docs`); each pane subscribes in its `init…()` function.
 - DOM helpers are in `src/ui/dom.ts`: `$(id)` gets an element by id, `el(tag, props)` creates one. Static markup lives in `index.html`, styles in `style.css`.
 - Tooltips are markup only: `data-tip` (and optionally `data-tip-title`) on any element; `src/ui/tip.ts` shows them. Icon buttons carry an `aria-label`.
 - Comments explain why, not what.
 - The guided tour (`src/ui/tour.ts`) points at elements by selector: when markup changes, check its steps still find their targets.
+- The hands-on walkthrough (`src/ui/walkthrough.ts`, with its checks and edits in `src/project/workshop.ts`) relies on opm's TEI sample, which leaves the name Helene Moser without markup, and on the `persName` models of opm's default ODD. `tests/unit/workshop.test.ts` fails when a new wheel changes either. The tutorial in `docs/tutorials/first-project.md` follows the same steps: keep the two in line.
 
 ## Code layout
 
@@ -34,5 +35,5 @@ OPM Studio transforms XML with the Open Processing Model entirely in the browser
 ## Things that are not obvious
 
 - Website previews (the `chunk` mode, and web or print previews whose template links assets) are not project files: the pages go to Cache Storage under `preview/<run>/` (`src/ui/previews/site.ts`) and `sw.js` serves them to the preview frame.
-- XML validation and completion run in a Web Worker (`src/runtime/validator.ts`), using the editor-independent parts of `@teipublisher/oddity-language-server`. `src/ui/xmlSchema.ts` decides which schema a document gets.
-- The ODD editor's Document button runs `opm odd document` in a second worker with its own Pyodide (`src/runtime/docworker.ts`). It needs `dist/p5all.xml.gz`, which README.md says how to fetch.
+- XML validation and completion run in a Web Worker (`src/runtime/validator.ts`), using the editor-independent parts of `@teipublisher/oddity-language-server`. `src/ui/xmlSchema.ts` decides which schema a document gets. For TEI documents that may be one compiled from the project's ODD (`src/runtime/oddSchema.ts`), which is kept in memory and never written to the project.
+- The ODD editor's Document button runs `opm odd document` in a second worker with its own Pyodide (`src/runtime/docworker.ts`), which also compiles the project's ODD to a schema. Both need `dist/p5all.xml.gz`, which README.md says how to fetch.
