@@ -10,7 +10,7 @@ import { keyLabel } from './xmlCommands.ts';
 type Side = 'top' | 'bottom' | 'left' | 'right';
 interface Driver { drive(): void; moveNext(): void; isActive(): boolean }
 interface Popover { title: string; description: string; side?: Side; onNextClick?: (el: Element | undefined, step: unknown, o: { driver: Driver }) => void }
-interface Step { element: string; popover: Popover; onHighlightStarted?: () => void }
+interface Step { element: string; skipMissingElement?: boolean; popover: Popover; onHighlightStarted?: () => void }
 type DriverFn = (opts: Record<string, unknown>) => Driver;
 
 const START = 'opm-tour-start', PROJECT = 'opm-tour-project';
@@ -47,9 +47,11 @@ function projectSteps(): Step[] {
     ] : []),
     ...(hasOdd ? [
       // the ODD's row in the file tree, or its pipeline entry if its folder is folded
-      { element: visible(oddRow) ? oddRow : '#pipeline .pipe:nth-of-type(2)', popover: { title: 'Open the ODD', description: 'The ODD describes how each element is rendered.', side: 'right' as Side,
+      { element: visible(oddRow) ? oddRow : '#pipeline .pipe:nth-of-type(2)', popover: { title: 'Open the ODD', description: 'The ODD describes how each element is rendered as well as the schema rules that apply.', side: 'right' as Side,
         onNextClick: (_e: unknown, _s: unknown, { driver }: { driver: Driver }) => { openFile(odd); nextAfterRender(driver); } } },
       { element: '#p-src', popover: { title: 'Edit the ODD', description: 'An ODD is written in TEI/XML, but because one can easily loose overview, there\'s a visual ODD editor. Use it to create your transformation rules. Changes take effect immediately.', side: 'right' as Side } },
+      // offered only by the visual editor, and only for an ODD that describes TEI documents
+      { element: '#oddvis:not([hidden]) .oddity-switch', skipMissingElement: true, popover: { title: 'Processing and Schema', description: 'An ODD has two aspects which can be edited here. <b>Processing</b> determines what happens to an element in the output: whether it becomes a heading, a footnote or a link, and how it looks. <b>Schema</b> determines the structure of your XML documents: which elements and attributes exist, and which values they accept.', side: 'right' as Side } },
     ] : []),
     { element: '#modes', popover: { title: 'Choose the output', description: 'Pick the target media: a web page, HTML for print, EPUB, Typst for PDF, and more. Hover over a media type to see what it does.', side: 'bottom' } },
     { element: '#modes [data-mode="chunk"]', popover: { title: 'Build a website', description: 'Website is special: instead of a single page it generates a complete static website based on the configuration given in opm.toml. It can cover just the open document or all documents in the collection.', side: 'bottom' } },
