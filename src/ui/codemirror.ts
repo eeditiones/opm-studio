@@ -14,7 +14,7 @@ import { python } from '@codemirror/legacy-modes/mode/python';
 import { stex } from '@codemirror/legacy-modes/mode/stex';
 import { schemaCompletion } from './xmlCompletion.ts';
 import { allowedElements, xmlCommands } from './xmlCommands.ts';
-import type { Schema } from './xmlSchema.ts';
+import type { Schema, SchemaOrigin } from './xmlSchema.ts';
 import { opmTomlCompletion, opmTomlHover, opmTomlProblems } from './tomlAssist.ts';
 
 export const highlightStyle = HighlightStyle.define([
@@ -111,7 +111,7 @@ export function setLayout(l: Layout): void {
 }
 
 /** `xmlExtras` gives more extensions for each XML text shown, e.g. context menu entries. */
-export function createEditor(parent: HTMLElement, onChange: () => void, onValidity: (v: Validity) => void = () => {}, xmlExtras: () => Extension = () => []): Editor {
+export function createEditor(parent: HTMLElement, onChange: () => void, onValidity: (v: Validity, origin: SchemaOrigin | null) => void = () => {}, xmlExtras: () => Extension = () => []): Editor {
   const lang = new Compartment(), schemaExt = new Compartment();
   /** A state of its own for each text shown, so undo never reaches back into the one before. */
   const stateFor = (text: string, kind: EditorKind) => EditorState.create({
@@ -133,24 +133,29 @@ export function createEditor(parent: HTMLElement, onChange: () => void, onValidi
       // setState reports no change, so this is not taken for an edit
       view.setState(stateFor(text, kind));
       view.scrollDOM.scrollTop = 0;
-      onValidity(null);
+      onValidity(null, null);
     },
     useSchema(schema) {
-      if (!schema) return;
+      // no schema: clear what a previous text had, so a stale choice never lingers
+      if (!schema) {
+        view.dispatch({ effects: schemaExt.reconfigure([]) });
+        onValidity(null, null);
+        return;
+      }
       const check = async (v: EditorView): Promise<Diagnostic[]> => {
         const doc = v.state.doc, text = doc.toString();
         try {
           const found = (await schema.validate(text)).map(p => ({ from: Math.min(p.from, text.length), to: Math.min(p.to, text.length), severity: 'error' as const, message: p.message }));
           // the linter drops what arrives for a document that has changed since; so does the count
-          if (view.state.doc === doc) onValidity(found.length);
+          if (view.state.doc === doc) onValidity(found.length, schema.origin);
           return found;
         } catch (e) {
           console.warn('Validation is off:', e);
-          if (view.state.doc === doc) onValidity(null);
+          if (view.state.doc === doc) onValidity(null, schema.origin);
           return [];
         }
       };
-      onValidity('checking');
+      onValidity('checking', schema.origin);
       view.dispatch({ effects: schemaExt.reconfigure([
         linter(check, { delay: VALIDATE_DELAY }), lintGutter(),
         xmlLanguage.data.of({ autocomplete: schemaCompletion(schema) }),
@@ -165,10 +170,10 @@ export function createEditor(parent: HTMLElement, onChange: () => void, onValidi
       const check = (v: EditorView): Diagnostic[] => {
         const found = opmTomlProblems(v.state.doc.toString());
         // the pill counts errors; unknown keys and old sections are only warnings
-        onValidity(found.filter(d => d.severity === 'error').length);
+        onValidity(found.filter(d => d.severity === 'error').length, null);
         return found;
       };
-      onValidity('checking');
+      onValidity('checking', null);
       view.dispatch({ effects: schemaExt.reconfigure([
         linter(check, { delay: VALIDATE_DELAY }), lintGutter(),
         tomlLanguage.data.of({ autocomplete: opmTomlCompletion }),

@@ -1,4 +1,4 @@
-// ── site worker: `opm odd document` and `opm chunk <folder>` in a Pyodide of its own ──
+// ── background worker: `opm odd document`, `opm chunk <folder>` and `opm odd compile` in a Pyodide of its own ──
 // A TEI customization takes the better part of a minute, and chunking a whole
 // collection can too; run on the page they would freeze the editor, so they
 // run here and report progress as they go.
@@ -6,12 +6,13 @@ import type { PyodideAPI } from 'pyodide';
 import { createRuntime } from './pyodide.ts';
 import type { ProjectFiles } from '../project/zip.ts';
 
-/** From the page: document `odd`, or chunk the XML files directly in `folder` ('' for the project folder); `tei` is the TEI schema, once asked for. */
-export type DocRequest = { files: ProjectFiles; odd: string; tei?: Uint8Array } | { files: ProjectFiles; folder: string };
+/** From the page: document `odd`, compile the ODD `schema` to RELAX NG, or chunk the XML files directly in `folder` ('' for the project folder); `tei` is the TEI schema, once asked for. */
+export type DocRequest = { files: ProjectFiles; odd: string; tei?: Uint8Array } | { files: ProjectFiles; schema: string; tei?: Uint8Array } | { files: ProjectFiles; folder: string };
 export type DocMessage =
   | { type: 'progress'; label: string; done: number; total: number }
   | { type: 'needTei' }
   | { type: 'done'; files: Record<string, Uint8Array>; landing: string }
+  | { type: 'schema'; rng: string }
   | { type: 'error'; message: string };
 
 const ROOT = '/project', OUT = '/tmp/odd-docs', CHUNKS = '/tmp/opm-collection';
@@ -33,6 +34,11 @@ self.onmessage = async ({ data }: MessageEvent<DocRequest>) => {
     for (const [p, v] of Object.entries(data.files)) {
       py.FS.mkdirTree((ROOT + '/' + p).replace(/\/[^/]*$/, ''));
       py.FS.writeFile(ROOT + '/' + p, v);
+    }
+    if ('schema' in data) {
+      const s = JSON.parse(py.globals.get('odd_rng')(ROOT, data.schema));
+      post(s.needTei ? { type: 'needTei' } : s.error ? { type: 'error', message: s.error } : { type: 'schema', rng: s.rng });
+      return;
     }
     let r, out;
     if ('folder' in data) {

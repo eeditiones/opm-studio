@@ -6,7 +6,7 @@
     "build": "esbuild app=src/main.ts odd-editor=@teipublisher/odd-editor/style.css docworker=src/runtime/docworker.ts validator=src/runtime/validator.ts --bundle --format=esm --target=es2022 --loader:.py=text --outdir=dist --minify --sourcemap",
     "dev": "esbuild app=src/main.ts odd-editor=@teipublisher/odd-editor/style.css docworker=src/runtime/docworker.ts validator=src/runtime/validator.ts --bundle --format=esm --target=es2022 --loader:.py=text --outdir=dist --sourcemap --watch --servedir=.",
     "check": "tsc --noEmit && tsc --noEmit -p tests",
-    "test": "node --test 'tests/unit/*.test.ts' && node tests/node/modes.mjs",
+    "test": "node --test 'tests/unit/*.test.ts' && node tests/node/schema.mjs && node tests/node/modes.mjs",
     "assets": "node -e \"const fs = require('fs'); fs.cpSync('node_modules/@teipublisher/oddity-language-server/schema', 'dist/schema', { recursive: true }); fs.cpSync('node_modules/@teipublisher/odd-editor/dist/tei-index.json', 'dist/tei-index.json')\"",
     "prebuild": "npm run assets",
     "predev": "npm run assets"

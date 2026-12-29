@@ -185,8 +185,17 @@ For each XML document, OPM Studio looks for a schema in this order:
    schema = "schema/letters.rng"
    ```
 
-3. **TEI, DocBook and JATS documents** get the complete TEI P5, DocBook 5.2 and JATS 1.3 Archiving (with MathML 3) schema respectively, recognized by the document's namespace, root element or doctype.
-4. Other documents are neither checked nor completed.
+3. **The project's ODD**, for TEI documents. If the ODD named in the `[transform]` section of `opm.toml` customizes TEI, for example by selecting modules or changing attributes, OPM Studio compiles a schema from it in the background. Until that is ready, the badge above the editor says **Compiling ODD…** and the complete TEI schema is used. After you change the ODD, the schema is compiled again. ODDs that only contain processing instructions are passed over, as are those for DocBook and JATS.
+4. **TEI, DocBook and JATS documents** otherwise get the complete TEI P5, DocBook 5.2 and JATS 1.3 Archiving (with MathML 3) schema respectively, recognized by the document's namespace, root element or doctype.
+5. Other documents are neither checked nor completed.
+
+Point at the badge above the editor to see which schema is in use and why. A warning sign on the badge means that the document names a schema OPM Studio cannot find, or that the ODD could not be compiled.
+
+An ODD written for one kind of document may not suit the others in a project: a register of persons will show errors if the ODD only describes letters. Name another schema in such files, for example the complete TEI:
+
+```xml
+<?xml-model href="https://tei-c.org/release/xml/tei/custom/schema/relaxng/tei_all.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+```
 
 ### Using your own RELAX NG schema
 
@@ -196,7 +205,7 @@ A few things to keep in mind:
 
 - The schema must use the XML syntax of RELAX NG (`.rng`). The compact syntax (`.rnc`) and XML Schema (`.xsd`) are not read. Tools such as [trang](https://relaxng.org/jclark/trang.html) convert both to `.rng`.
 - A schema split over several files, joined with `include` or `externalRef`, needs all of them. Upload them together, so they land in the same folder and the relative links between them still work.
-- For a customized TEI, export the RELAX NG from your ODD, for example with [Roma](https://roma.tei-c.org/) or [TEIGarage](https://teigarage.tei-c.org/).
+- For a TEI customization that is not the project's ODD, export the RELAX NG from its ODD, for example with [Roma](https://roma.tei-c.org/) or [TEIGarage](https://teigarage.tei-c.org/).
 - A large schema takes up to a second to read the first time a document using it is opened. The editor stays usable meanwhile; checks and suggestions start once the schema is ready.
 
 ### Limits

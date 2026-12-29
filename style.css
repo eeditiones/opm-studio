@@ -112,6 +112,8 @@ main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-
 .validity[hidden] { display: none; }
 .validity[data-state=valid] { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
 .validity[data-state=invalid] { color: var(--err); background: color-mix(in srgb, var(--err) 14%, transparent); cursor: pointer; }
+/* the document names a schema that is missing: the pill marks it, the tooltip says which */
+.validity[data-warn]::after { content: ' ⚠'; color: var(--warn); }
 
 .seg { flex: none; display: flex; gap: 1px; padding: 2px; background: var(--panel); border: 1px solid var(--btn-line); border-radius: 7px; min-width: 0; overflow: hidden; }
 .seg.small { border-radius: 6px; gap: 2px; }

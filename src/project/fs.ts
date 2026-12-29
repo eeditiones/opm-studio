@@ -4,19 +4,14 @@ import { py } from '../runtime/pyodide.ts';
 import { resetDir } from '../runtime/opm.ts';
 import { state } from '../state.ts';
 import { readToml, tomlString, type TomlConfig } from '@teipublisher/oddity-language-server/edit';
+import { base, dirOf } from './paths.ts';
 import { isText, type ProjectFiles } from './zip.ts';
+
+export { base, dirOf, normPath } from './paths.ts';
 
 export interface Entry { path: string; dir: boolean }
 
-export const base = (p: string) => p.split('/').pop() ?? '';
-export const dirOf = (p: string) => p.replace(/[^/]*$/, '');
 export const extOf = (p: string) => (base(p).match(/\.([^.]+)$/)?.[1] ?? '').toLowerCase();
-/** Resolve `.` and `..` segments. */
-export function normPath(p: string): string {
-  const out: string[] = [];
-  for (const seg of p.split('/')) { if (seg === '..') out.pop(); else if (seg && seg !== '.') out.push(seg); }
-  return out.join('/');
-}
 
 export const abs = (p: string) => state.dir + '/' + p;
 export const readText = (p: string): string => { try { return py.FS.readFile(abs(p), { encoding: 'utf8' }); } catch { return ''; } };

@@ -304,6 +304,28 @@ def document_odd(root, odd, out, on_progress=None):
     return _site(Path(out))
 
 
+def odd_rng(root, odd):
+    """The RELAX NG schema of root/odd, as `opm odd compile --format rng` writes it.
+
+    Returns JSON: {"rng": the schema}, {"error": why there is none}, or
+    {"needTei": true} when the TEI schema is not installed yet (see install_tei).
+    """
+    from lxml import etree
+    from opm import odd_schema
+    from opm.odd_relax import odd_to_rng
+    odd_schema._download_file = _no_download
+    try:
+        tree = odd_to_rng(odd_schema.compiled_odd(odd_schema.compile_schema(Path(root) / odd)))
+    except _NeedTei:
+        return json.dumps({'needTei': True})
+    except Exception as exc:
+        # an ODD being edited is often broken for a moment; the message is for the user
+        return json.dumps({'error': str(exc) or type(exc).__name__})
+    if not len(tree):
+        return json.dumps({'error': 'it declares no elements'})
+    return json.dumps({'rng': etree.tostring(tree, encoding='unicode')})
+
+
 def packaged_odd_text(name):
     """Text of an ODD shipped with opm (e.g. teipublisher.odd), or None."""
     from opm.resources import packaged_odd

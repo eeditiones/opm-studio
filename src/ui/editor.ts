@@ -6,7 +6,7 @@ import { roleOf } from '../project/pipeline.ts';
 import { isText } from '../project/zip.ts';
 import { emit, on, state } from '../state.ts';
 import { createEditor, type EditorKind, type Validity, type ViewMark } from './codemirror.ts';
-import { schemaFor } from './xmlSchema.ts';
+import { SCHEMA_HEAD, schemaFor, type SchemaOrigin } from './xmlSchema.ts';
 import { $, el } from './dom.ts';
 import { icon } from './icons.ts';
 import { formatOdd } from '@teipublisher/odd-editor/model';
@@ -43,11 +43,37 @@ const visualOdd = (p: string) => !!p && state.oddView === 'visual' && isOdd(p);
 function show(p: string): void {
   const text = readText(p), kind = editorKind(p);
   editor.setValue(text, kind);
-  if (kind === 'xml') editor.useSchema(schemaFor(p, text));
+  if (kind === 'xml') useSchemaFor(p, text);
   else if (p === 'opm.toml' || p.endsWith('/opm.toml')) editor.useOpmToml();
   const m = marks.get(p);
   if (m) editor.restore(m);
   sourceShown = p;
+}
+
+/** The head of the text the schema was last derived from, and the choice it made. */
+let schemaHead = '', schemaKey = '';
+
+/** Derive the schema from the text as it stands, show it, and remember the choice. */
+function useSchemaFor(p: string, text: string): void {
+  const s = schemaFor(p, text);
+  schemaHead = text.slice(0, SCHEMA_HEAD);
+  schemaKey = s ? JSON.stringify(s.origin) : '';
+  editor.useSchema(s);
+}
+
+// Editing the head can change the schema (an <?xml-model?> added or removed), so
+// re-derive it; otherwise the pill describes the choice from when the file was opened.
+// `anew` is for changes elsewhere, such as an ODD or schema replaced by an upload or folder sync.
+function reschema(anew = false): void {
+  const p = state.file;
+  if (!p || editorKind(p) !== 'xml') return;
+  const text = editor.getValue(), head = text.slice(0, SCHEMA_HEAD);
+  if (head === schemaHead && !anew) return;
+  const s = schemaFor(p, text), key = s ? JSON.stringify(s.origin) : '';
+  schemaHead = head;
+  if (key === schemaKey) return;
+  schemaKey = key;
+  editor.useSchema(s);
 }
 
 function render(): void {
@@ -57,7 +83,7 @@ function render(): void {
   sourceShown = '';
   $('src').hidden = !text || visual; $('oddvis').hidden = !visual; $('preview').hidden = text || visual;
   // the pill speaks for the source editor only
-  if (visual || !text) renderValidity(null);
+  if (visual || !text) renderValidity(null, null);
   if (visual) showOdd(p);
   else if (text) show(p);
   else if (p) showBinary(p);
@@ -70,6 +96,7 @@ function reload(): void {
   const p = state.file;
   if (visualOdd(p)) oddEditor.reload();
   else if (p && isText(p) && readText(p) !== editor.getValue()) show(p);
+  else if (p && p === sourceShown) reschema(true);
   renderTabs(); renderKind();
 }
 
@@ -237,14 +264,30 @@ function renderKind(): void {
   for (const b of odd.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.v === state.oddView));
 }
 
-/** The pill beside the file's role: checking, valid, or how many problems. */
-function renderValidity(v: Validity): void {
+/** How the choice of schema is phrased, by where it came from. */
+const SCHEMA_VIA: Record<SchemaOrigin['via'], string> = {
+  'xml-model': "named by the document's <?xml-model?>",
+  project: 'set by [editor] schema in opm.toml',
+  odd: "the project's ODD",
+  default: 'the built-in default',
+};
+
+/** The pill beside the file's role: compiling the ODD, checking, valid, or how many problems. */
+function renderValidity(v: Validity, origin: SchemaOrigin | null): void {
   const b = $('validity');
   b.hidden = v === null;
   if (v === null) return;
-  b.dataset.state = v === 'checking' ? 'checking' : v ? 'invalid' : 'valid';
-  b.textContent = v === 'checking' ? 'Checking…' : v ? `${v === 200 ? '200+' : v} ${v === 1 ? 'error' : 'errors'}` : 'Valid';
-  b.title = v === 'checking' ? 'Checking the document against its schema' : v ? 'Not valid against its schema. Click to go to the next problem (F8)' : 'Valid against its schema';
+  // A count against the stand-in schema would only change again once the ODD's own is ready
+  const compiling = !!origin?.note;
+  b.dataset.state = compiling || v === 'checking' ? 'checking' : v ? 'invalid' : 'valid';
+  b.textContent = compiling ? 'Compiling ODD…' : v === 'checking' ? 'Checking…' : v ? `${v === 200 ? '200+' : v} ${v === 1 ? 'error' : 'errors'}` : 'Valid';
+  // Name the schema and its source in the tooltip, so a wrong choice shows before
+  // its errors confuse; mark the pill when the named schema is missing.
+  const verdict = v === 'checking' ? 'Checking the document' : v ? 'Not valid' : 'Valid';
+  const against = origin ? ` against ${origin.label}, ${SCHEMA_VIA[origin.via]}` : ' against its schema';
+  b.dataset.tip = [verdict + against + '.', origin?.note, origin?.warning, b.dataset.state === 'invalid' ? 'Click to go to the next problem (F8).' : ''].filter(Boolean).join(' ');
+  if (origin?.warning) b.dataset.warn = 'true';
+  else delete b.dataset.warn;
 }
 
 /** Show a line of a file in the source editor, without changing the document being transformed. */
@@ -262,6 +305,7 @@ export function initEditor(): void {
     renderKind();
     // opm.toml and ODDs decide the pipeline; other files only change the output
     emit(state.file === 'opm.toml' || extOf(state.file) === 'odd' ? 'config' : 'edit', 'edit');
+    reschema();
   }, renderValidity, () => (isSource(state.file) ? oddRuleMenu : []));
   $('validity').onclick = () => { if ($('validity').dataset.state === 'invalid') editor.nextProblem(); };
   $('odd-doc').onclick = () => { if (state.file) { oddEditor.flush(); documentOdd(state.file); } };
@@ -273,4 +317,6 @@ export function initEditor(): void {
   on('file', () => { oddEditor.flush(); render(); });
   on(['files', 'project'], reload);
   on(['config', 'source'], renderKind);
+  // The ODD's schema is ready: use it for the document being edited, if that is what it is for
+  on('schema', () => { if (sourceShown && editorKind(sourceShown) === 'xml' && !isOdd(sourceShown)) useSchemaFor(sourceShown, editor.getValue()); });
 }

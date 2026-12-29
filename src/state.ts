@@ -44,9 +44,10 @@ export const state: AppState = { project: null, dir: '', open: [], file: '', xml
  * - `file`: another file is shown, or the open tabs changed
  * - `source`: the XML document or output mode changed
  * - `sync`: the folder link or its sync status changed
+ * - `schema`: the schema of the project's ODD was compiled, or could not be
  * - `docs`: the output pane should show (or stop showing) an ODD's documentation
  */
-export type AppEvent = 'project' | 'files' | 'config' | 'edit' | 'file' | 'source' | 'sync' | 'docs';
+export type AppEvent = 'project' | 'files' | 'config' | 'edit' | 'file' | 'source' | 'sync' | 'schema' | 'docs';
 
 const handlers = new Map<AppEvent, Set<() => void>>();
 
