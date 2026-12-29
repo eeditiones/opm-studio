@@ -41,7 +41,7 @@ const PREVIEW_CSS = /* css */ `
 }
 @media print {
   html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-  .pagedjs_pages { display: block !important; width: auto !important; }
+  .pagedjs_pages { display: block !important; width: auto !important; zoom: 1 !important; }
   .pagedjs_page {
     box-shadow: none !important;
     border-radius: 0;
@@ -82,6 +82,37 @@ export function syncFootnoteCallLabels(root: ParentNode): void {
   }
 }
 
+/**
+ * Shrink the paged pages to fit the preview frame when it is narrower than a page.
+ * Paged.js gives each page a fixed width from the @page size (e.g. A4 ≈ 794px);
+ * on a small screen the iframe is narrower and the pages would be cropped.
+ * CSS `zoom` reflows the layout, so no wrapper or negative margins are needed.
+ * Injected into the preview document as source (see BOOT below), so it must stay
+ * self-contained: no module references, string concatenation rather than template literals.
+ */
+export function fitPagesToWidth(): void {
+  var pagesEl = document.querySelector('.pagedjs_pages') as HTMLElement | null;
+  var page = document.querySelector('.pagedjs_page') as HTMLElement | null;
+  if (!pagesEl || !page) return;
+  const pages: HTMLElement = pagesEl;
+  // drop a listener from a previous run (Paged.js may re-render and call after again)
+  var prev = (window as any).__opmFitPages;
+  if (prev) window.removeEventListener('resize', prev);
+  // measure the natural page width before any zoom is applied; offsetWidth
+  // reports the zoomed width once a zoom is set on an ancestor
+  pages.style.zoom = '';
+  var natural = page.offsetWidth;
+  if (!natural) return;
+  var fit = function () {
+    var available = document.documentElement.clientWidth;
+    var z = available > 0 && natural > available ? available / natural : 1;
+    pages.style.zoom = z < 1 ? String(z) : '';
+  };
+  (window as any).__opmFitPages = fit;
+  fit();
+  window.addEventListener('resize', fit);
+}
+
 /** Inline boot: set PagedConfig, then load the polyfill. */
 const BOOT = /* js */ `
 window.PagedConfig = {
@@ -96,6 +127,8 @@ window.PagedConfig = {
     // labelled calls read their label off the marker; the source is injected
     // so the preview document needs no module loader
     (${syncFootnoteCallLabels.toString()})(document);
+    // shrink pages that are wider than the preview frame
+    (${fitPagesToWidth.toString()})();
     parent.postMessage({ opmPaged: 'done', pages: flow && flow.total }, '*');
   }
 };
