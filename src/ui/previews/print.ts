@@ -56,6 +56,32 @@ const PREVIEW_CSS = /* css */ `
 /** Message the preview frame posts to the app when pagination ends. */
 export interface PagedMessage { opmPaged: 'done' | 'error'; pages?: number }
 
+/**
+ * Copy a footnote's label attributes onto its call anchor.
+ *
+ * Paged.js splits each `float: footnote` span into a call anchor left in the
+ * running text and a marker element moved to the footnote area — and the
+ * anchor copies only the span's classes, not its `data-n` label, nor its
+ * `data-range` on lemma ranges. The print stylesheet renders those with
+ * `attr(data-n)` on `[data-footnote-call]`, so without this the preview
+ * shows a running number where Prince shows the label. The function is
+ * injected into the preview document as source (see BOOT below), so it must
+ * stay self-contained: no module references, string concatenation rather
+ * than template literals.
+ */
+export function syncFootnoteCallLabels(root: ParentNode): void {
+  for (const call of root.querySelectorAll('[data-footnote-call]')) {
+    const ref = call.getAttribute('data-footnote-call');
+    if (!ref) continue;
+    const marker = root.querySelector('[data-footnote-marker="' + ref + '"]');
+    if (!marker) continue;
+    for (const name of ['data-n', 'data-range']) {
+      const value = marker.getAttribute(name);
+      if (value !== null) call.setAttribute(name, value);
+    }
+  }
+}
+
 /** Inline boot: set PagedConfig, then load the polyfill. */
 const BOOT = /* js */ `
 window.PagedConfig = {
@@ -67,6 +93,9 @@ window.PagedConfig = {
       s.textContent = ${JSON.stringify(PREVIEW_CSS)};
       document.head.appendChild(s);
     }
+    // labelled calls read their label off the marker; the source is injected
+    // so the preview document needs no module loader
+    (${syncFootnoteCallLabels.toString()})(document);
     parent.postMessage({ opmPaged: 'done', pages: flow && flow.total }, '*');
   }
 };
