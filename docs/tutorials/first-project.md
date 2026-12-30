@@ -1,6 +1,6 @@
 ---
 title: Your first project
-description: A step-by-step tutorial for turning an XML document into a web page with OPM Studio, and for changing how it looks.
+description: "A step-by-step tutorial for turning a TEI document into a web page, a PDF and an e-book with OPM Studio, the browser-based editor for the Open Processing Model."
 ---
 
 # Your first project
@@ -32,7 +32,7 @@ A project is simply a folder which holds everything that is needed: your XML doc
 
 On the project page, under **Start a project**, type `my-edition` into the field **Project name**. Further down, under **Create a new project**, make sure the **TEI** card is selected, and click **Create project**. Leave the profiles unselected for now.
 
-<img src="/screenshots/start.png" alt="The project page of OPM Studio" width="640">
+<img src="/screenshots/start.webp" alt="The project page of OPM Studio" width="640" loading="lazy">
 
 OPM Studio creates the project and opens it. On the left you see its files:
 
@@ -50,7 +50,7 @@ If you have worked with the command-line `opm` tool before: this is exactly the 
 
 The sample document is already open in the middle, and the output pane on the right shows it transformed into a web page: two letters about a rather unsettling manuscript. Some of the words are marked up, and you can already see the effect in the output. A deletion (`<del>`) is struck through, and the abbreviation `Dr.` has been replaced by its expansion, because the default rules say so. The names of persons and places are marked up as well, but look just like the surrounding text.
 
-![The sample document in the editor, with its output on the right](/screenshots/sample.png)
+![The sample document in the editor, with its output on the right](/screenshots/sample.webp)
 
 The buttons at the top of the output pane select the output format. Click **print** to see the same text laid out for printing, then **typst** to get a PDF. The first time you use *typst*, OPM Studio downloads the PDF compiler, so give it a moment. Click **web** to come back.
 
@@ -70,7 +70,7 @@ The book belonged to <persName>Helene Moser</persName>, who copied it by candlel
 
 You do not have to save: a moment after each change, the output on the right is updated. It still looks the same, since nothing tells OPM Studio yet that names should stand out.
 
-![The edited sample: the name is marked up, but not styled in the output yet](/screenshots/editor.png)
+![The edited sample: the name is marked up, but not styled in the output yet](/screenshots/editor.webp)
 
 ## 4. Change how something looks
 
@@ -78,7 +78,7 @@ Suppose you want person names to appear in italics and in dark red.
 
 The quickest way to the rule responsible is through the document itself. Make sure **web** is selected above the output, then right-click the word `persName` you just added in `sample.xml` and choose **Show/add ODD rule**.
 
-![The context menu of the XML editor, opened on the persName element](/screenshots/show-rule.png)
+![The context menu of the XML editor, opened on the persName element](/screenshots/show-rule.webp)
 
 Your own ODD, `odd/custom.odd`, does not say anything about person names yet. The rule comes from `teipublisher.odd`, the default ODD on which yours is based. OPM Studio therefore asks whether to copy the rules for `persName` into your ODD, so that you can change them there. Click **Customize**.
 
@@ -95,7 +95,7 @@ font-style: italic; color: #8b0000;
 
 All the names of persons in both letters turn italic and red: a rule applies to every occurrence of the element, not only to the one you clicked.
 
-![The last model of persName in the visual editor, and the italic red names in the output](/screenshots/odd-visual.png)
+![The last model of persName in the visual editor, and the italic red names in the output](/screenshots/odd-visual.webp)
 
 To see what has been written to the file, click **Source** at the top right of the editor. At the end of the `elementSpec` for `persName` you find the model you just changed:
 
@@ -110,7 +110,7 @@ To see what has been written to the file, click **Source** at the top right of t
 </elementSpec>
 ```
 
-![The same model in the source view of the ODD](/screenshots/odd-source.png)
+![The same model in the source view of the ODD](/screenshots/odd-source.webp)
 
 - `elementSpec ident="persName"` selects the element. In a DocBook or JATS project, you would pick one of their elements instead, for example `emphasis` or `italic`. `mode="change"` means that the models listed here replace the inherited ones for this element. This is why all of them were copied, not just the one you wanted to change.
 - `model behaviour="inline"` is the model itself. It has no `predicate` (a condition) and no `output`, so it applies whenever no model above it does.

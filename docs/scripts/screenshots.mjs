@@ -5,7 +5,11 @@
 //
 // STUDIO=http://localhost:8123/ npm run screenshots  uses another address;
 // ONLY=start,workspace takes only some of them.
-import { mkdirSync } from 'node:fs';
+//
+// The screenshots are stored as WebP, which the docs reference; the conversion
+// needs cwebp (brew install webp). Without it the PNG is kept and a warning shown.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, unlinkSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const STUDIO = process.env.STUDIO || 'http://localhost:8000/';
@@ -52,8 +56,15 @@ async function shot(p, name, opts = {}) {
   if (ONLY && !ONLY.includes(name)) return;
   await p.mouse.move(SIZE.width - 2, SIZE.height - 2); // no hover effects or tooltips
   await p.waitForTimeout(300);
-  await p.screenshot({ path: OUT + name + '.png', ...opts });
-  console.log('  ' + name + '.png');
+  const png = OUT + name + '.png';
+  await p.screenshot({ path: png, ...opts });
+  try {
+    execFileSync('cwebp', ['-quiet', '-q', '80', png, '-o', OUT + name + '.webp']);
+    unlinkSync(png);
+    console.log('  ' + name + '.webp');
+  } catch {
+    console.log('  ' + name + '.png (cwebp not found; convert it to .webp before committing)');
+  }
 }
 
 async function newTeiProject(p) {

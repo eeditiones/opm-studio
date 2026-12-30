@@ -1,3 +1,7 @@
+---
+description: "The reference for OPM Studio, the browser-based editor for the Open Processing Model: projects and their files, the editor window and its output formats, the visual ODD editor, schemas and validation, file upload and folder synchronization."
+---
+
 # Documentation
 
 This page describes the parts of OPM Studio – and explains what you can do with them. If you would rather learn by doing, start with the [Your first project](/tutorials/first-project) tutorial, and come back here later.
@@ -12,7 +16,7 @@ OPM Studio counts a few anonymous usage events, such as a project being created 
 
 The project page is where you create, open and import projects. It opens when no project is loaded, or when you choose **All projects…** from the project menu.
 
-<img src="/screenshots/start.png" alt="The project page" width="640">
+<img src="/screenshots/start.webp" alt="The project page" width="640" loading="lazy">
 
 On your first visit, **Explain the interface** in the banner at the top offers a short tour of this page. The compass icon in the top bar runs it again at any time; inside a project it gives a tour of the editor window instead.
 
@@ -33,7 +37,7 @@ Projects are **stored in the browser** and saved as you type. Clearing the brows
 
 While a project is open, click the dropdown with its name in the top bar to switch to another project, to return to the *Project* page, or to connect the project to a folder on disk.
 
-<img src="/screenshots/project-menu.png" alt="The project menu" width="520">
+<img src="/screenshots/project-menu.webp" alt="The project menu" width="520" loading="lazy">
 
 ## Key folders and files
 
@@ -53,11 +57,11 @@ A fourth file, `opm.toml`, ties everything together. It specifies the ODD to use
 
 The editor window has three parts: the file listing on the left, the editor in the middle and the output on the right. The output pane shows the open XML document transformed with the project's ODD.
 
-![The editor window: files, editor and the print output of the monograph example](/screenshots/workspace.png)
+![The editor window: files, editor and the print output of the monograph example](/screenshots/workspace.webp)
 
 Above the list of files, the **Pipeline** box shows which files take part in the current transformation: the source document, the ODD, and, the template (for formats which use them). Click an entry to open the file. The file's location in the list is synchronously highlighted, with their role marked as well.
 
-<img src="/screenshots/files.png" alt="The Pipeline box above the file list" width="248">
+<img src="/screenshots/files.webp" alt="The Pipeline box above the file list" width="248" loading="lazy">
 
 Clicking a file in the `data` folder opens it for editing in the main pane. For XML files it also makes it the document being transformed. There is no need to save: the output is refreshed a moment after you stop typing.
 
@@ -79,7 +83,7 @@ The **print** output has a **Print** button which opens the browser's print dial
 
 The **website** format is based on **web**, but splits the output into an entire website of linked pages instead of a single one. How it splits is set under `[chunking]` in `opm.toml`. **Document** chunks just the open document, again after every edit. **Collection** chunks every XML file in the document's folder into one site, with an index page listing them. As this takes longer, a collection is only built on request: after editing, click **Rebuild** to bring it up to date. The download button saves the entire generated site as a zip.
 
-![The correspondence example chunked as a collection: an index page leading to every letter](/screenshots/chunk-collection.png)
+![The correspondence example chunked as a collection: an index page leading to every letter](/screenshots/chunk-collection.webp)
 
 For the formats which use a template, the **Template** dropdown in the toolbar below the output buttons lets you switch to another one available from the `templates` folder.
 
@@ -93,7 +97,7 @@ Open the ODD by clicking it in the Pipeline box. OPM Studio shows it in a visual
 
 Make sure **Processing** is selected. On the left of the visual editor is the list of elements your ODD defines rules for. A new project starts with an empty list, because its ODD inherits all rules from one of the default ODDs shipped with opm. You only need to add the elements whose output you want to change. Type the name of an element into the **Add element…** field and press Enter. If the default ODD already has rules for that element, they are copied over, so you can adapt them rather than start from zero. Use the **Filter** field to find an element in a long list.
 
-![The visual ODD editor](/screenshots/odd-visual.png)
+![The visual ODD editor](/screenshots/odd-visual.webp)
 
 Selecting an element shows its rules on the right. In ODD terms these are called *models*. Each model has a **behaviour**, which says what kind of thing the element becomes: a `paragraph`, a `heading`, an `inline` piece of text, a `note`, a `link`, a `list` and so on. A model may also have:
 
@@ -119,7 +123,7 @@ For a first hands-on, continue with the [tutorial](/tutorials/first-project). To
 
 The TEI defines several hundred elements, and most projects need only a fraction of them. By limiting the schema to what you actually use, you get shorter lists of suggestions while editing, and mistakes are noticed which the complete TEI would let pass. Click **Schema** to see this side of the ODD. Only TEI allows you this kind of customizability, so the buttons do not appear if your ODD is written for DocBook or JATS. Those will always use the offical schemas.
 
-![The Schema view of the visual ODD editor, with a list of values for the type attribute of persName](/screenshots/odd-schema.png)
+![The Schema view of the visual ODD editor, with a list of values for the type attribute of persName](/screenshots/odd-schema.webp)
 
 **Choosing modules and elements.** The TEI groups its elements into modules, such as `namesdates` for names and dates or `drama` for plays. They are listed on the left, together with the number of elements your schema takes from each. A new project includes all of TEI. Click a module to see its elements with a short description of each. Clear the checkbox next to an element to remove it from the schema, or **use this module** to leave out the entire module.
 
@@ -179,7 +183,7 @@ The preferences (the sliders icon in the top bar) set the editor's font and size
 
 `opm.toml` is checked and completed too, against the list of settings `opm` understands. Misspelled or unknown settings are flagged as warnings, with a suggestion where one is close (*Did you mean "odd"?*). Values of the wrong kind, such as text where a number is expected, are errors. If `opm.toml` cannot be read at all, for example because a quote is missing, the transformation stops and the output pane says where the problem is.
 
-![Completing a setting in opm.toml, with its description](/screenshots/opm-toml.png)
+![Completing a setting in opm.toml, with its description](/screenshots/opm-toml.webp)
 
 Start typing and the editor offers suggestions for what the current section may hold, with a short description of each; after `[` it offers section names, and after `=` the allowed values. Point at a setting or section name to see what it does and what its default is. The [opm documentation](https://opm.e-editiones.org/guide/configuration/) has the full list.
 

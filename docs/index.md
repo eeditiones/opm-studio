@@ -1,12 +1,14 @@
 ---
 layout: home
+title: Transform TEI and XML in your browser
+description: "OPM Studio is the browser-based editor for the Open Processing Model (opm.e-editiones.org). Turn TEI, DocBook or JATS documents into web pages, PDF, EPUB, Word or Markdown – no installation, no server, your files never leave your machine."
 
 hero:
   name: OPM Studio
   text: Transform XML in your browser
   tagline: Define transformation rules in a declarative specification. No installation, no server.
   image:
-    src: /screenshots/workspace.png
+    src: /screenshots/workspace.webp
     alt: OPM Studio editor with XML source and PDF preview
     link: https://studio.e-editiones.org/
   actions:
