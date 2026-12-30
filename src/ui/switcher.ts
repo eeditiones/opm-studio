@@ -41,6 +41,8 @@ async function openMenu(): Promise<void> {
 }
 
 export function initSwitcher(): void {
+  // the logo doubles as a home button, like "All projects…" in the menu
+  $('home').onclick = () => showStart(true);
   $('proj-menu').onclick = () => void ($('proj-pop').hidden ? openMenu() : closeMenu());
   document.addEventListener('pointerdown', e => {
     if (!$('proj-pop').hidden && !(e.target as Element).closest('#proj-pop, #proj-menu')) closeMenu();
