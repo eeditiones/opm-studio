@@ -73,6 +73,21 @@ for (const ex of ['jats', 'shakespeare', 'docbook']) {
   } else console.log('page images', site.files.join(', '));
 }
 
+// a page that needs nothing beside it (no template assets, no referenced images) returns null,
+// so the preview shows it alone rather than through the service worker
+{
+  const dir = '/proj-bare-page';
+  const sample = py.globals.get('init_project')(dir, 'tei', false);
+  // the scaffold declares a theme stylesheet under [transform.web] assets; drop it
+  const toml = py.FS.readFile(dir + '/opm.toml', { encoding: 'utf8' });
+  py.FS.writeFile(dir + '/opm.toml', toml.replace(/^assets = .*$/m, ''));
+  const html = py.globals.get('convert')(dir, sample, 'web');
+  const r = py.globals.get('page_site')(dir, 'web', 'page.html', html, '/tmp/page-bare', sample);
+  if (r !== undefined && r !== null) {
+    console.log('bare page FAIL', String(r).slice(0, 300)); process.exitCode = 1;
+  } else console.log('bare page null, as it needs nothing beside it');
+}
+
 // projects side by side in /projects, as the studio keeps them: each has its own
 // `extensions` package, and the one imported first must not shadow the next
 {
