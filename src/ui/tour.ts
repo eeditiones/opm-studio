@@ -37,8 +37,8 @@ function projectSteps(): Step[] {
     ...(visible('#tree .row[data-path="opm.toml"]') ? [
       { element: '#tree .row[data-path="opm.toml"]', popover: { title: 'opm.toml', description: 'The central project configuration: all relevant settings can be changed here.', side: 'right' as Side } },
     ] : []),
-    ...(visible('#upload') ? [
-      { element: '#upload', popover: { title: 'Add your files', description: 'Click to pick files, or drop them anywhere in the window. Each file is automatically placed in the correct folder: XML documents go into data/, ODDs and CSS to odd/, everything else to templates/. Drop onto a folder in the tree to put them there instead.', side: 'right' as Side } },
+    ...(visible('#tree .row.dir') ? [
+      { element: '#tree .row.dir', popover: { title: 'Add your files', description: 'Hover a folder and click its ↑ button to upload files into it, or drop files from your computer onto a folder. Dropped anywhere else, they are sorted by type: XML documents go into data/, ODDs and CSS to odd/, everything else to templates/.', side: 'right' as Side } },
     ] : []),
     { element: '#pipeline', popover: { title: 'Pipeline', description: 'The files currently used in the transformation: the XML source, the ODD and the template. Click one to open it.', side: 'right' } },
     ...(state.xml && exists(state.xml) ? [

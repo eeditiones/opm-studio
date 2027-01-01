@@ -1,4 +1,4 @@
-// ── uploads: one entry point, files land in the folder opm expects ────────
+// ── uploads: a button on each folder row, and drag & drop ──────────────────
 import { showFile } from '../actions.ts';
 import { base, config, dirOf, extOf, oddPath, projectFiles, readText, writeFile } from '../project/fs.ts';
 import { setToml, tomlString } from '@teipublisher/oddity-language-server/edit';
@@ -66,13 +66,30 @@ async function takeFiles(list: FileList | File[], folder?: string): Promise<void
   showFile(last);
 }
 
+/** The folder the next picked files go into, set before the picker opens; undefined falls back to the type-based routing. */
+let target: string | undefined;
+
+/** Open the file picker with folder as the destination, trailing slash included. */
+function pickInto(folder: string): void {
+  target = folder;
+  $<HTMLInputElement>('file-up').click();
+}
+
 export function initUploads(): void {
-  $('upload').onclick = () => $('file-up').click();
   $<HTMLInputElement>('file-up').onchange = e => {
     const input = e.target as HTMLInputElement;
-    if (input.files) void takeFiles(input.files);
+    if (input.files) void takeFiles(input.files, target);
+    target = undefined;
     input.value = '';
   };
+
+  // folder rows carry an upload button, rendered by the explorer; a click on it
+  // opens the picker with that folder as the destination
+  $('tree').addEventListener('click', e => {
+    const t = e.target as Element;
+    const row = t.closest?.<HTMLElement>('#tree .row');
+    if (t.closest?.('button[data-a="up"]') && row?.dataset.dir) pickInto(row.dataset.path + '/');
+  });
 
   let depth = 0;
   const hasFiles = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');

@@ -141,13 +141,13 @@ OPM Studio checks your TEI documents against the customized schema and uses it f
 
 ## File upload
 
-To add files to a project, click the upload button above the file list, click the drop area below it, or simply drag files from your computer anywhere onto the window.
+To add files to a project, hover a folder in the file list and click its ↑ button: the file picker opens and everything you pick lands in that folder. You can also drag files from your computer onto a folder in the list; dropped onto a file, they land next to that file, and dropped anywhere else in the window they are sorted by type.
 
-OPM Studio sorts what you upload into the folder where opm expects it: XML documents go to `data`, ODDs and the CSS files they refer to go to `odd`, RELAX NG schemas (`.rng`) go to `schema`, and everything else, such as templates, stylesheets and images, goes to `templates`. If you want a file to end up somewhere else, drop it onto a folder in the file list instead; dropped onto a file, it lands next to that file.
+The type-based sorting puts each file in the folder where opm expects it: XML documents go to `data`, ODDs and the CSS files they refer to go to `odd`, RELAX NG schemas (`.rng`) go to `schema`, and everything else, such as templates, stylesheets and images, goes to `templates`. Use the folder buttons when you want a file somewhere else — an image a document refers to, for instance, belongs next to that document, not in `templates`.
 
 When you upload a new ODD, OPM Studio asks whether it should become the project's ODD. When you upload a schema, it asks whether the editor should use it for autocompletion (see [Autocompletion and schemas](#autocompletion-and-schemas)). When you upload an XML document, it becomes the document being transformed. A single `.zip` file is treated differently: it is imported as a new project of its own (see below).
 
-To create an empty file instead, use the new-file button next to the upload button. To add a subfolder, such as `letters` in `data`, point at the folder in the file list and click its + button; you can then drop files onto the new folder. To move a file or folder within the project, drag it in the file list onto another folder, onto a file to put it beside that file, or onto the empty space below the list to move it to the top level.
+To create an empty file instead, use the new-file button above the file list. To add a subfolder, such as `letters` in `data`, point at the folder in the file list and click its + button; you can then drop files onto the new folder or upload into it with its ↑ button. To move a file or folder within the project, drag it in the file list onto another folder, onto a file to put it beside that file, or onto the empty space below the list to move it to the top level.
 
 ## Directory synchronization
 

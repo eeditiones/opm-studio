@@ -69,7 +69,9 @@ function renderTree(): void {
     // an ODD not in use gets a button that makes the transforms use it
     const use = !f.dir && /\.odd$/i.test(f.path) && f.path !== pipeline.odd
       ? '<button data-a="use" class="use" aria-label="Use for transforms" data-tip="Use this ODD for transforms">▶</button>' : '';
-    row.innerHTML = `<span class="cr"></span><span class="tg"></span><span class="nm"></span><span class="rd"></span><span class="act">${use}${f.dir ? '<button data-a="dir" aria-label="New folder" data-tip="New folder inside">+</button>' : ''}<button data-a="ren" aria-label="Rename">✎</button><button data-a="del" aria-label="Delete">✕</button></span>`;
+    // the upload button is wired in uploads.ts, which owns everything about uploading
+    const up = f.dir ? '<button data-a="up" aria-label="Upload files into this folder" data-tip="Upload files into this folder">↑</button>' : '';
+    row.innerHTML = `<span class="cr"></span><span class="tg"></span><span class="nm"></span><span class="rd"></span><span class="act">${use}${up}${f.dir ? '<button data-a="dir" aria-label="New folder" data-tip="New folder inside">+</button>' : ''}<button data-a="ren" aria-label="Rename">✎</button><button data-a="del" aria-label="Delete">✕</button></span>`;
     const [cr, tg, nm, rd] = row.children as unknown as HTMLElement[];
     cr.textContent = f.dir ? (collapsed.has(f.path) ? '▸' : '▾') : '';
     tg.textContent = f.dir ? '' : icon(f.path);
@@ -81,6 +83,8 @@ function renderTree(): void {
       if (a === 'ren') return void renameEntry(f);
       if (a === 'use') return useOdd(f.path);
       if (a === 'dir') return void newFolder(f.path);
+      // 'up' is left to uploads.ts, which listens for it on the tree
+      if (a === 'up') return;
       if (f.dir) { collapsed.has(f.path) ? collapsed.delete(f.path) : collapsed.add(f.path); renderTree(); }
       else openFile(f.path);
     };
