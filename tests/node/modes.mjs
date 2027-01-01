@@ -52,11 +52,25 @@ for (const ex of ['jats', 'shakespeare', 'docbook']) {
 {
   const sample = py.globals.get('copy_example')('/proj-serafin', 'serafin', true);
   const html = py.globals.get('convert')('/proj-serafin', sample, 'web');
-  const site = JSON.parse(py.globals.get('page_site')('/proj-serafin', 'web', 'page.html', html, '/tmp/page-serafin'));
+  const site = JSON.parse(py.globals.get('page_site')('/proj-serafin', 'web', 'page.html', html, '/tmp/page-serafin', sample));
   const want = ['assets/letter.css', 'assets/parchment.jpg', 'page.html'];
   if (want.some(f => !site.files.includes(f)) || site.landing !== 'page.html' || !html.includes('assets/letter.css')) {
     console.log('page assets FAIL', JSON.stringify(site)); process.exitCode = 1;
   } else console.log('page assets', site.files.join(', '));
+}
+
+// a web page whose document references an image beside it, as the rendered preview serves it:
+// the docbook example's quickstart.xml names home-explore.png, which the example does not ship
+{
+  const dir = '/proj-docbook-page';
+  const sample = py.globals.get('copy_example')(dir, 'docbook', true);
+  const folder = sample.split('/').slice(0, -1).join('/');
+  py.FS.writeFile(dir + '/' + folder + '/home-explore.png', new Uint8Array([137, 80, 78, 71]));
+  const html = py.globals.get('convert')(dir, sample, 'web');
+  const site = JSON.parse(py.globals.get('page_site')(dir, 'web', 'page.html', html, '/tmp/page-docbook', sample));
+  if (!html.includes('home-explore.png') || !site.files.includes('home-explore.png') || site.landing !== 'page.html') {
+    console.log('page images FAIL', JSON.stringify(site).slice(0, 300)); process.exitCode = 1;
+  } else console.log('page images', site.files.join(', '));
 }
 
 // projects side by side in /projects, as the studio keeps them: each has its own

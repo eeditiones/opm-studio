@@ -237,11 +237,12 @@ def chunk_collection(root, folder, out, on_progress=None):
     return _site(out)
 
 
-def page_site(root, mode, page, html, out):
-    """Write html as out/page with the assets its template links, as `opm transform -o` does.
+def page_site(root, mode, page, html, out, xml=''):
+    """Write html as out/page with the files it needs beside it, as `opm transform -o` does.
 
-    Returns the site as JSON, or None when the mode's template declares no
-    assets: then the page needs nothing beside it.
+    These are the assets its template links ([transform.<mode>] assets) and the
+    images the document itself references, copied like `opm chunk` copies them.
+    Returns the site as JSON, or None when the page needs nothing beside it.
     """
     from opm.assets import copy_assets
     from opm.output_modes import output_mode
@@ -249,14 +250,58 @@ def page_site(root, mode, page, html, out):
     root = _use_project(root)
     project = Project.load(root / 'opm.toml')
     assets = template_assets(output_mode(mode), project.config)
-    if not assets:
-        return None
+    out = Path(out)
     reset_dir(out)
-    (Path(out) / page).write_text(html, encoding='utf-8')
-    copy_assets(project.root, assets, Path(out))
-    site = json.loads(_site(Path(out)))
+    (out / page).write_text(html, encoding='utf-8')
+    if assets:
+        copy_assets(project.root, assets, out)
+    images = _copy_page_images(html, (root / xml).parent if xml else None, out)
+    if not assets and not images:
+        return None
+    site = json.loads(_site(out))
     site['landing'] = page
     return json.dumps(site)
+
+
+def _copy_page_images(html, source_dir, out):
+    """Copy the local images html references into out, at the path the HTML points to.
+
+    Mirrors opm.assets.copy_referenced_images, which the wheel in dist/ does not
+    provide yet: images are looked up next to the source document, then in a
+    sibling images/ directory; remote and root-relative URLs are left alone, as
+    are paths that would land outside out and images that cannot be found.
+    Once the wheel provides the function, this can delegate to it. Returns the
+    hrefs copied.
+    """
+    from lxml import etree
+    from lxml import html as lxml_html
+    from urllib.parse import unquote, urlsplit
+    if source_dir is None or not html or '<img' not in html:
+        return []
+    try:
+        tree = lxml_html.fromstring(f'<div>{html}</div>')
+    except (etree.ParserError, ValueError):
+        return []
+    copied = []
+    out_root = Path(out).resolve()
+    for img in tree.iter('img'):
+        src = img.get('src') or ''
+        parts = urlsplit(src)
+        if not parts.path or parts.scheme or parts.netloc or src.startswith('/'):
+            continue
+        href = unquote(parts.path)
+        if href in copied:
+            continue
+        source = next((p for p in (source_dir / href, source_dir / 'images' / href) if p.is_file()), None)
+        if source is None:
+            continue
+        target = (Path(out) / href).resolve()
+        if not target.is_relative_to(out_root) or target == source.resolve():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        copied.append(href)
+    return copied
 
 
 def _site(out):

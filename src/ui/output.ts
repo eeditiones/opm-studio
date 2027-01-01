@@ -355,19 +355,20 @@ let pagedDone: ((frame: Window, m: PagedMessage) => void) | null = null;
 const PAGED_TIMEOUT = 60_000;
 
 /**
- * Show a rendered page. When its template links assets ([transform.web] assets),
- * they are copied beside it as `opm transform -o` does, and the page is served
- * with them through the service worker; otherwise it needs nothing beside it.
- * Print mode injects Paged.js so CSS Paged Media becomes on-screen page boxes;
- * the frame stays hidden behind a loading box until the pages are laid out.
- * Returns true when it will set the status itself.
+ * Show a rendered page. The files it needs beside it — the assets its template
+ * links ([transform.web] assets) and the images the document itself references —
+ * are copied beside it as `opm transform -o` does, and the page is served
+ * with them through the service worker; when it needs nothing beside it, it is
+ * shown alone. Print mode injects Paged.js so CSS Paged Media becomes on-screen
+ * page boxes; the frame stays hidden behind a loading box until the pages are
+ * laid out. Returns true when it will set the status itself.
  */
 function showPage(mode: Mode, name: string, html: string, key: string, y: number, my: number): boolean {
   const paged = mode === 'print';
   const preview = paged ? withPagedJs(html) : html;
   const page = name.replace(/\.[^.]+$/, '') + '.html', out = '/tmp/opm-page/' + state.project;
   let s;
-  try { s = pageSite(state.dir, mode, page, preview, out); }
+  try { s = pageSite(state.dir, mode, page, preview, out, state.xml); }
   catch (err) { showError(String(err), 'The preview could not be built'); return false; }
   const show = (frame: HTMLIFrameElement) => {
     // regenerated: back to where the reader was (paged layout changes heights, so skip print)
