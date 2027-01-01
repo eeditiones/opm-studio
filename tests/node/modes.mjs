@@ -71,6 +71,15 @@ for (const ex of ['jats', 'shakespeare', 'docbook']) {
   if (!html.includes('home-explore.png') || !site.files.includes('home-explore.png') || site.landing !== 'page.html') {
     console.log('page images FAIL', JSON.stringify(site).slice(0, 300)); process.exitCode = 1;
   } else console.log('page images', site.files.join(', '));
+  // opm collects the image urls a run emits; the typst preview feeds them to the
+  // compiler instead of parsing the source for them
+  for (const mode of ['web', 'typst']) {
+    py.globals.get('convert')(dir, sample, mode);
+    const refs = JSON.parse(py.globals.get('image_references')());
+    if (!refs.includes('home-explore.png')) {
+      console.log('image references', mode, 'FAIL', JSON.stringify(refs).slice(0, 200)); process.exitCode = 1;
+    } else console.log('image references', mode, refs.length, 'urls');
+  }
 }
 
 // a page that needs nothing beside it (no template assets, no referenced images) returns null,

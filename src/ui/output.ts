@@ -5,7 +5,7 @@ import { base, config, exists, oddPath, projectFiles, readText, snapshot, writeF
 import { vocabularyOf } from '../project/pipeline.ts';
 import { setToml, tomlString, unsetToml } from '@teipublisher/oddity-language-server/edit';
 import { isText, toZip } from '../project/zip.ts';
-import { chunk, convert, pageSite, ready, configHints } from '../runtime/opm.ts';
+import { chunk, convert, imageReferences, pageSite, ready, configHints } from '../runtime/opm.ts';
 import { chunkCollection, documentOdd } from '../runtime/docs.ts';
 import { excerpt, reportError } from '../runtime/errorReport.ts';
 import { py } from '../runtime/pyodide.ts';
@@ -24,7 +24,7 @@ import { updatePick } from './pick.ts';
 
 /** A folder of pages (chunked output, ODD documentation), served from `base` by the service worker. */
 interface Site { files: string[]; landing: string; base: string; read: (p: string) => Uint8Array; zip: string }
-interface Result { mode: Mode; name: string; result: string | Uint8Array | Site }
+interface Result { mode: Mode; name: string; result: string | Uint8Array | Site; images: string[] }
 let last: Result | null = null;
 /** Bumped by every result shown, so a slow preview (PDF, Markdown) cannot overwrite a newer one. */
 let seq = 0;
@@ -65,7 +65,12 @@ async function run(): Promise<void> {
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
   const t = performance.now();
   try {
-    last = { mode: state.mode, name: base(state.xml), result: state.mode === 'chunk' ? await chunkSite() : convert(state.dir, state.xml, state.mode) };
+    // the image references are read in the same tick as the convert, so a slower
+    // preview (the PDF compiler) cannot pick up a newer run's list
+    let result: string | Uint8Array | Site, images: string[] = [];
+    if (state.mode === 'chunk') result = await chunkSite();
+    else { result = convert(state.dir, state.xml, state.mode); images = imageReferences(); }
+    last = { mode: state.mode, name: base(state.xml), result, images };
     // a preview still loading (PDF, paged print) reports its own status when done
     if (!showResult(last)) setStatus('Up to date · ' + Math.round(performance.now() - t) + ' ms');
     showHints(configHints());
@@ -326,7 +331,7 @@ function loadingBox(title: string, hint = ''): HTMLElement {
 }
 
 /** Show a result; true when its preview is still loading and will set the status itself. */
-function showResult({ mode, name, result }: Result): boolean {
+function showResult({ mode, name, result, images }: Result): boolean {
   if (typeof result === 'object' && 'base' in result) { showSite(result); return false; }
   // keep the scroll position when the same file is regenerated, and return to where
   // the reader was when an error had replaced the preview in between
@@ -350,7 +355,7 @@ function showResult({ mode, name, result }: Result): boolean {
       el('div', { className: 'size', textContent: (result.length / 1024).toFixed(1) + ' KB · binary output' }), btn);
     $('out').append(card);
   } else if (mode === 'typst' && rendered) {
-    void showPdf(name, result, my);
+    void showPdf(name, result, images, my);
     return true;
   } else if (mode === 'markdown' && rendered) {
     markdownFrame(result).then(f => { if (my === seq) showOnPaper(f); }, err => { if (my === seq) showError(String(err)); });
@@ -455,14 +460,14 @@ function showSource(text: string, mode: Mode, key: string, scroll: ReturnType<Ed
   if (scroll) viewer.dispatch({ effects: scroll });
 }
 
-async function showPdf(name: string, source: string, my: number): Promise<void> {
+async function showPdf(name: string, source: string, images: string[], my: number): Promise<void> {
   const first = !typstLoaded();
   setStatus(first ? 'Loading the Typst compiler…' : 'Compiling PDF…', 'busy');
   const box = loadingBox(first ? 'Loading the Typst compiler…' : 'Compiling PDF…',
     first ? 'The first time, the PDF compiler (about 9 MB) is downloaded; after that it comes from the browser\'s cache.' : '');
   $('out').append(box);
   try {
-    const pdf = await compilePdf(source);
+    const pdf = await compilePdf(source, images);
     if (my !== seq) return;
     box.remove();
     const url = URL.createObjectURL(new Blob([pdf as BlobPart], { type: 'application/pdf' }));

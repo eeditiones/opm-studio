@@ -41,6 +41,9 @@ export function convert(root: string, xml: string, mode: Mode): string | Uint8Ar
   return typeof result === 'string' ? result : result.toJs();
 }
 
+/** The image urls the last convert emitted, as written in the output. */
+export const imageReferences = (): string[] => JSON.parse(fn<[], string>('image_references')());
+
 
 const problems = new Map<string, string>();
 /** Why opm's ODD compiler would skip expr, '' when it can run it or Python is not loaded yet. */

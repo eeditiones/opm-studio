@@ -75,10 +75,23 @@ def _use_project(root):
     return root
 
 
+# The image urls the last convert emitted, as written in the output. The typst
+# preview hands them to the compiler, which sees no project files; reading them
+# here means the preview never parses the source for references.
+_images = []
+
+
 def convert(root, xml, mode):
     root = _use_project(root)
     project = Project.load(root / 'opm.toml')
-    return _checked(lambda: project.transform(root / xml, mode=mode))
+    global _images
+    _images = []
+    return _checked(lambda: project.transform(root / xml, mode=mode, images=_images))
+
+
+def image_references():
+    """The image urls the last convert emitted, as JSON."""
+    return json.dumps(_images)
 
 
 # What the last convert or chunk found missing from the project configuration, for

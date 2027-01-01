@@ -2,7 +2,6 @@
 // fetched the first time a PDF is shown.
 import { TYPST } from '../../config.ts';
 import { readImage } from './imageFiles.ts';
-import { imageHrefs } from './images.ts';
 
 interface TypstSnippet {
   setCompilerInitOptions(opts: { getModule: () => string }): void;
@@ -30,14 +29,14 @@ export const typstLoaded = () => compiled;
 
 /**
  * Compile typst source to PDF. The compiler sees no project files, so the images
- * the source references are handed over as shadow files at the paths the source
- * points to; the main file sits at a known path, so those relative references
- * resolve against the root.
+ * the run emitted — opm collects them, see glue's image_references — are handed
+ * over as shadow files at the paths the source points to; the main file sits at
+ * a known path, so those relative references resolve against the root.
  */
-export async function compilePdf(source: string): Promise<Uint8Array> {
+export async function compilePdf(source: string, images: string[]): Promise<Uint8Array> {
   const t = await loadTypst();
   await t.resetShadow();
-  for (const href of imageHrefs(source, 'typst')) {
+  for (const href of images) {
     const bytes = readImage(href);
     if (bytes) await t.mapShadow('/' + href, bytes);
   }
