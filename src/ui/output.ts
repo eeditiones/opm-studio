@@ -28,6 +28,10 @@ interface Result { mode: Mode; name: string; result: string | Uint8Array | Site 
 let last: Result | null = null;
 /** Bumped by every result shown, so a slow preview (PDF, Markdown) cannot overwrite a newer one. */
 let seq = 0;
+/** Where the reader was before an error replaced the preview: the file's key, its source scroll and page offset. */
+let saved: { key: string; scroll: ReturnType<EditorView['scrollSnapshot']> | null; y: number } | null = null;
+/** The chunk page open before an error replaced the site. */
+let savedPage = '';
 
 // ── transform ─────────────────────────────────────────────────────────────
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -244,6 +248,16 @@ function showHints(hints: string[]): void {
 
 /** Show what went wrong and, when it is in a project file, where, with a way to get there. */
 function showError(text: string, fallback?: string): void {
+  // The error card replaces the preview, which must not cost the reader their place:
+  // remember it while the preview is still attached, so the next result for the same
+  // file returns there instead of the top. Detached frames and views report no
+  // position, so they are let go here and the saved one is used instead.
+  if (viewer && viewerKey) saved = { key: viewerKey, scroll: viewer.scrollSnapshot(), y: 0 };
+  else if (pageFrame && pageKey) saved = { key: pageKey, scroll: null, y: frameScroll(pageFrame) };
+  const open = site && framePage(site.frame, site.base);
+  if (open) savedPage = open;
+  viewer?.destroy(); viewer = null;
+  pageFrame = null; pageKey = '';
   clearOut();
   const r = reportError(text, state.dir, fallback);
   const card = el('div', { className: 'error-card' });
@@ -314,10 +328,12 @@ function loadingBox(title: string, hint = ''): HTMLElement {
 /** Show a result; true when its preview is still loading and will set the status itself. */
 function showResult({ mode, name, result }: Result): boolean {
   if (typeof result === 'object' && 'base' in result) { showSite(result); return false; }
-  // keep the scroll position when the same file is regenerated
+  // keep the scroll position when the same file is regenerated, and return to where
+  // the reader was when an error had replaced the preview in between
   const key = mode + ':' + name;
-  const scroll = viewer && viewerKey === key ? viewer.scrollSnapshot() : null;
-  const pageY = pageFrame && pageKey === key ? frameScroll(pageFrame) : 0;
+  const scroll = viewer && viewerKey === key ? viewer.scrollSnapshot() : saved?.key === key ? saved.scroll : null;
+  const pageY = pageFrame && pageKey === key ? frameScroll(pageFrame) : saved?.key === key ? saved.y : 0;
+  saved = null;
   viewer?.destroy(); viewer = null;
   clearOut();
   const my = seq;
@@ -409,7 +425,9 @@ let site: { frame: HTMLIFrameElement; base: string } | null = null;
 /** Show the chunked pages, staying on the page the reader had open if it still exists. */
 /** `keep` is the page to stay on when the frame showing it was already removed (by a progress note). */
 function showSite(s: Site, keep = ''): void {
-  const page = (site && framePage(site.frame, site.base)) || keep;
+  // the live frame, a page kept across a rebuild, or the one open before an error
+  const page = (site && framePage(site.frame, site.base)) || keep || savedPage;
+  savedPage = '';
   viewer?.destroy(); viewer = null;
   clearOut();
   setDownload(s.zip, () => download(s.zip, toZip(Object.fromEntries(s.files.map(p => [p, s.read(p)]))) as BlobPart, 'application/zip'));
